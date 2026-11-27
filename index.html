@@ -1462,9 +1462,13 @@ async function openInvite(){
  const gb=()=>{$('ivg').innerHTML=Object.keys(IVG).map(k=>`<button class="mb ${k==IVGAME?'paid':''}" data-k="${k}" ><b>${IVG[k]}</b></button>`).join('');
   $('ivg').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{IVGAME=b.dataset.k;gb()})};gb();
  try{
-  const l=(await rpc('halka_friends',cred())||[]).slice().sort((x,y)=>(!!y.online-!!x.online)||x.username.localeCompare(y.username,'tr'));
+  const [hf]=await Promise.all([rpc('halka_friends',cred()).catch(()=>[]),pollReq()]);
+  const map=new Map();
+  (hf||[]).forEach(f=>map.set(f.username.toLowerCase(),{username:f.username,online:!!f.online,sub:seenTxt(f)}));
+  RF.forEach(f=>{const k=f.u.toLowerCase();if(!map.has(k))map.set(k,{username:f.u,online:false,sub:catName(f.cat)})});
+  const l=[...map.values()].sort((x,y)=>(y.online-x.online)||x.username.localeCompare(y.username,'tr'));
   const box=$('ivl');if(!box)return;box.className='';
-  box.innerHTML=l.length?l.map((f,i)=>`<div class="row"><div class="fr"><i class="dot ${f.online?'on':''}"></i><div>${esc(f.username)}<br><small>${seenTxt(f)}</small></div></div><button class="btn sm" data-i="${i}">Davet et</button></div>`).join(''):'<div class="empty" style="padding:20px 0">Henüz arkadaşın yok. Keşfet veya Sıralama bölümünden arkadaş ekleyebilirsin.</div>';
+  box.innerHTML=l.length?l.map((f,i)=>`<div class="row"><div class="fr"><i class="dot ${f.online?'on':''}"></i><div>${esc(f.username)}<br><small>${esc(f.sub)}</small></div></div><button class="btn sm" data-i="${i}">Davet et</button></div>`).join(''):'<div class="empty" style="padding:20px 0">Henüz arkadaşın yok. Keşfet veya Sıralama bölümünden arkadaş ekleyebilirsin.</div>';
   box.querySelectorAll('[data-i]').forEach(b=>b.onclick=async()=>{
    b.disabled=true;$('ive').textContent='';
    try{
