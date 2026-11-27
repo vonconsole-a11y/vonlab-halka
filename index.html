@@ -235,7 +235,10 @@ aside{overflow-y:auto}
 .tp{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
 .tp button{border:1px solid var(--ln);background:none;border-radius:14px;padding:6px 14px;cursor:pointer}
 .tp button.on{color:#fff;border-color:transparent}
-@media(max-width:720px){#app.inroom #bn{display:none}}
+.seat2{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#rmini{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:8;display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:16px;background:var(--ac);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.3);cursor:pointer;font-size:14px}
+#rmini b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rmini.hide{display:none}
 
 .uc{isolation:isolate;--w:58px;--cc:#E02B25;--cl:#FF6A5E;--cd:#8C0F0C;width:var(--w);height:calc(var(--w)*1.5);border-radius:calc(var(--w)*.14);border:calc(var(--w)*.05) solid #fff;position:relative;flex:none;color:#fff;overflow:hidden;background:radial-gradient(circle at 28% 18%,var(--cl),var(--cc) 52%,var(--cd));box-shadow:0 0 0 1px rgba(0,0,0,.45),0 0 12px var(--cc),0 4px 8px rgba(0,0,0,.5);user-select:none;transition:transform .18s,box-shadow .18s;font-family:"Arial Black",Impact,system-ui,sans-serif}
 .uc::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.38),rgba(255,255,255,0) 38%);pointer-events:none;z-index:3}
@@ -427,6 +430,7 @@ section .send .btn{width:44px;height:44px;padding:0;border-radius:50%;font-size:
     <button class="ghost back" id="bk">←</button>
     <div class="rt"><b id="rn">Bir oda seç</b><small id="rd"></small></div>
     <span class="rpill hide" id="rcnt"></span>
+    <button class="ghost hide" id="lv" title="Odadan tamamen çık">Çık</button>
     <button class="ghost hide" id="dr" style="color:var(--dg)">Odayı sil</button>
    </div>
    <div class="seats hide" id="seats"></div>
@@ -436,6 +440,8 @@ section .send .btn{width:44px;height:44px;padding:0;border-radius:50%;font-size:
  </main>
  <nav id="bn"><button data-t="h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8h10a4 4 0 0 1 4 4v1a3 3 0 0 1-5.2 2L14.5 14h-5l-1.3 1A3 3 0 0 1 3 13v-1a4 4 0 0 1 4-4zM8 10.5v3M6.5 12h3M16 11h.01M18 13h.01"/></svg>Halka</button><button data-t="r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-5h4v5"/></svg>Sohbet Odası</button><button data-t="m"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>Mesaj</button><button data-t="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Keşfet</button><button data-t="b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Benim</button></nav>
 </div>
+
+<div id="rmini" class="hide"><span>🎙</span><b id="rmn"></b><span>Odaya dön ›</span></div>
 
 <div id="modal" class="ov hide"><div class="card" id="mc"></div></div>
 <div id="gp" class="gp hide"></div>
@@ -545,7 +551,7 @@ async function loadRooms(){
  }catch(e){$('rooms').innerHTML='<div class="empty" style="padding:30px 0">Odalar yüklenemedi: '+esc(e.message)+'</div>'}
 }
 function setTab(t){
- if(room)$('bk').click();
+ if(room)minimizeRoom();
  $('app').dataset.tab=t;
  $('hubH').classList.toggle('hide',t!='h');$('hubR').classList.toggle('hide',t!='r');$('hubM').classList.toggle('hide',t!='m');$('hubK').classList.toggle('hide',t!='k');
  document.querySelectorAll('#bn button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));
@@ -557,15 +563,15 @@ document.querySelectorAll('#bn button').forEach(b=>b.onclick=()=>{const t=b.data
 setTab('h');drawCats();
 const CHAIR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8a1 1 0 0 1 1 1v7H7V4a1 1 0 0 1 1-1z"/><path d="M5 11h14v4H5z"/><path d="M7 15v6M17 15v6"/></svg>';
 const PULSE='<svg class="pls" viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M0 12h20l4-9 6 18 5-12 3 3h26"/></svg>';
-let RS=null,RSI=null;
+let RS=null,RSI=null,LPT=null,LPF=false;
 function drawSeats(){
- if(!room)return;
+ if(!room||LPT)return;
  const t=tgOf(room),S0=RS||{seats:[],members:1},by={};S0.seats.forEach(x=>by[x.seat]=x.u);
  const mine=me?Object.keys(by).find(k=>by[k].toLowerCase()==me.u.toLowerCase()):undefined;
  const seat=k=>{const u=by[k];
-  if(!u)return `<div class="seat2" data-seat="${k}"><i>${CHAIR}</i></div>`;
+  if(!u)return `<div class="seat2" data-seat="${k}"><i>${CHAIR}${k==0?'<b class="crn" style="opacity:.55">👑</b>':''}</i></div>`;
   const own=u.toLowerCase()==String(room.owner).toLowerCase();
-  return `<div class="seat2 on ${own?'host':''}" ${mine==k?`data-seat="${k}" data-mine="1"`:`data-pf="${escA(u)}"`}><i style="background:linear-gradient(135deg,${t[2]},${t[2]}99)">${esc(u[0].toUpperCase())}${own?'<b class="crn">👑</b>':''}</i><span>${esc(u)}</span></div>`};
+  return `<div class="seat2 on ${own?'host':''}" ${mine==k?`data-seat="${k}" data-mine="1" data-pf="${escA(u)}"`:`data-pf="${escA(u)}"`}><i style="background:linear-gradient(135deg,${t[2]},${t[2]}99)">${esc(u[0].toUpperCase())}${own?'<b class="crn">👑</b>':''}</i><span>${esc(u)}</span></div>`};
  const pair=(a,b)=>`<div class="pair">${seat(a)}${PULSE}${seat(b)}</div>`;
  $('seats').innerHTML=`<div class="pr top">${pair(0,1)}</div><div class="pr">${pair(2,3)}${pair(4,5)}</div><div class="pr">${pair(6,7)}${pair(8,9)}</div>`;
  $('rcnt').textContent='👤 '+Math.max(1,+S0.members||1);
@@ -578,25 +584,62 @@ async function rsPoll(){
 }
 $('seats').onclick=async e=>{
  const el=e.target.closest('[data-seat]');if(!el||!room)return;
- const mine=!!el.dataset.mine;
+ if(el.dataset.mine)return; /* kendi koltuğuna dokunma: profil açılır, kalkmak için basılı tut */
+ const k=+el.dataset.seat;
+ if(k==0&&String(room.owner).toLowerCase()!=me.u.toLowerCase()){tw('Bu koltuk oda sahibine ayrılmış 👑');return}
  try{
-  if(mine)await rpc('rs_leave',{...cred(),p_room:String(room.id)});
-  else{await rpc('rs_sit',{...cred(),p_room:String(room.id),p_seat:+el.dataset.seat});tw('Koltuğa oturdun 🪑')}
+  await rpc('rs_sit',{...cred(),p_room:String(room.id),p_seat:k});tw('Koltuğa oturdun 🪑 · Kalkmak için koltuğuna basılı tut');
   await rsPoll();
  }catch(er){tw(rsMsg(er));rsPoll()}
 };
+$('seats').addEventListener('pointerdown',e=>{
+ const el=e.target.closest('[data-mine]');if(!el||!room)return;
+ clearTimeout(LPT);
+ LPT=setTimeout(async()=>{
+  LPT=null;LPF=true;
+  try{if(navigator.vibrate)navigator.vibrate(30)}catch(x){}
+  try{await rpc('rs_leave',{...cred(),p_room:String(room.id)});tw('Koltuktan kalktın');await rsPoll()}catch(er){tw(rsMsg(er));rsPoll()}
+ },600);
+});
+['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,()=>{clearTimeout(LPT);LPT=null;if(LPF)setTimeout(()=>{LPF=false},300)}));
+$('seats').addEventListener('click',e=>{if(LPF){e.stopPropagation();e.preventDefault();LPF=false}},true);
+$('seats').oncontextmenu=e=>e.preventDefault();
 function openRoom(r){
+ if(room&&room.id==r.id){restoreRoom();return}
+ if(room)leaveRoom();
  room=r;lastSig='';
  const rt=tgOf(r);$('sf').closest('section').style.setProperty('--rc',rt[2]);
  $('seats').classList.remove('hide');$('rcnt').classList.remove('hide');RS=null;drawSeats();rsPoll();clearInterval(RSI);RSI=setInterval(rsPoll,5000);
  $('rn').textContent=r.name;$('rd').textContent=rt[1]+' · '+(dsc(r)||'@'+r.owner);
  $('sf').classList.remove('hide');
  $('dr').classList.toggle('hide',!me.admin);
- $('app').classList.add('inroom');
- loadRooms();loadMsgs(true);
+ $('app').classList.add('inroom');$('lv').classList.remove('hide');$('rmini').classList.add('hide');
+ loadRooms();loadMsgs(true);ownerSit(r);
  clearInterval(tm);tm=setInterval(()=>loadMsgs(false),3000);
 }
-$('bk').onclick=()=>{clearInterval(RSI);if(room&&me&&!me.admin)rpc('rs_leave',{...cred(),p_room:String(room.id)}).catch(()=>{});$('seats').classList.add('hide');$('rcnt').classList.add('hide');$('app').classList.remove('inroom');clearInterval(tm);room=null;loadRooms()};
+function isMob(){return matchMedia('(max-width:720px)').matches}
+function minimizeRoom(){
+ if(!room||!isMob()||!$('app').classList.contains('inroom'))return;
+ $('app').classList.remove('inroom');$('rmn').textContent=room.name;$('rmini').classList.remove('hide');
+}
+function restoreRoom(){
+ if(!room)return;
+ $('app').classList.add('inroom');$('rmini').classList.add('hide');loadMsgs(true);rsPoll();
+}
+function leaveRoom(){
+ clearInterval(RSI);clearInterval(tm);
+ if(room&&me&&!me.admin)rpc('rs_leave',{...cred(),p_room:String(room.id)}).catch(()=>{});
+ ['seats','rcnt','lv','sf','dr','rmini'].forEach(i=>$(i).classList.add('hide'));
+ $('app').classList.remove('inroom');
+ $('rn').textContent='Bir oda seç';$('rd').textContent='';
+ $('msgs').innerHTML='<div class="empty">Sohbete başlamak için soldan bir oda seç.</div>';
+ room=null;lastSig='';loadRooms();
+}
+async function ownerSit(r){
+ if(!me||String(r.owner).toLowerCase()!=me.u.toLowerCase())return;
+ try{await rpc('rs_ping',{...cred(),p_room:String(r.id)});await rpc('rs_sit',{...cred(),p_room:String(r.id),p_seat:0});if(room===r)await rsPoll()}catch(e){}
+}
+$('bk').onclick=minimizeRoom;$('lv').onclick=leaveRoom;$('rmini').onclick=restoreRoom;
 
 async function loadMsgs(force){
  if(!room)return;
@@ -623,7 +666,7 @@ $('sf').onsubmit=async e=>{
 $('dr').onclick=async()=>{
  if(!room||!confirm('Bu oda ve tüm mesajları silinsin mi?'))return;
  await rpc('admin_delete_room',{p_admin:me.p,p_id:room.id});
- $('bk').click();
+ leaveRoom();
 };
 
 /* modal */
@@ -638,7 +681,7 @@ $('nr').onclick=()=>{
  $('rc').onclick=async()=>{
   const n=$('rn2').value.trim();if(!n){$('re').textContent='Oda adı gerekli.';return}
   if(!tag){$('re').textContent='Bir etiket seçmelisin.';return}
-  try{await rpc('create_room',{...cred(),p_name:n,p_desc:'§'+tag+'§'+$('rd2').value.trim()});await rpc('ro_ping',cred()).catch(()=>{});closeM();cat='all';drawCats();loadRooms()}catch(e){$('re').textContent=e.message}
+  try{await rpc('create_room',{...cred(),p_name:n,p_desc:'§'+tag+'§'+$('rd2').value.trim()});await rpc('ro_ping',cred()).catch(()=>{});closeM();cat='all';drawCats();await loadRooms();const nw=RD.filter(x=>String(x.owner).toLowerCase()==me.u.toLowerCase()).sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at))[0];if(nw)openRoom(nw)}catch(e){$('re').textContent=e.message}
  };
 };
 
