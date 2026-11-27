@@ -383,6 +383,7 @@ section #msgs .m.me .b{background:var(--ac)}
 section .send{background:transparent;border:0;padding:8px 14px calc(12px + env(safe-area-inset-bottom,0px));align-items:center}
 section .send input{border-radius:24px;padding:12px 18px;background:color-mix(in srgb,var(--sf) 78%,transparent);border-color:transparent}
 section .send .btn{width:44px;height:44px;padding:0;border-radius:50%;font-size:17px;flex:none}
+.seat2 i{position:relative}.seat2 .crn{position:absolute;top:-10px;right:-4px;font-size:16px;line-height:1}
 </style>
 </head>
 <body>
@@ -500,7 +501,7 @@ $('go').onclick=async()=>{
  $('go').disabled=false;
 };
 ['u','p'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()}));
-$('out').onclick=()=>{try{localStorage.removeItem('halka')}catch(e){}location.reload()};
+$('out').onclick=async()=>{if(me&&!me.admin)try{await Promise.race([rpc('ro_off',cred()),new Promise(r=>setTimeout(r,900))])}catch(e){}try{localStorage.removeItem('halka')}catch(e){}location.reload()};
 
 function start(){
  $('auth').classList.add('hide');$('app').classList.remove('hide');
@@ -519,10 +520,10 @@ const dsc=r=>(r.description||'').replace(/^§\w+§/,'');
 function drawCats(){$('cats').innerHTML=[['all','Bütün']].concat(TAGS).map(t=>`<button class="cat ${cat==t[0]?'on':''}" data-c="${t[0]}">${t[1]}</button>`).join('');
  $('cats').querySelectorAll('.cat').forEach(b=>b.onclick=()=>{cat=b.dataset.c;drawCats();drawRooms()})}
 const ACT={fresh:15*60e3,last:60*60e3,users:30*60e3,live:5*60e3};/* aktiflik ayarları */
-let RA=null;
+let RA=null,RSRV=false;
 const PPL='<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg>';
 function roomActive(r){
- if(!RA||(room&&room.id==r.id)||(me&&(me.admin||String(r.owner).toLowerCase()==me.u.toLowerCase())))return true;
+ if(RSRV||!RA||(room&&room.id==r.id)||(me&&(me.admin||String(r.owner).toLowerCase()==me.u.toLowerCase())))return true;
  return Date.now()-Date.parse(r.created_at)<ACT.fresh||!!RA[r.id];
 }
 function drawRooms(){
@@ -537,9 +538,10 @@ function drawRooms(){
 async function loadRooms(){
  try{
   const since=encodeURIComponent(new Date(Date.now()-ACT.last).toISOString());
-  const [rs,ms]=await Promise.all([api('rooms?select=*&order=created_at.desc'),api('messages?select=room_id,username,created_at&created_at=gte.'+since+'&order=created_at.desc&limit=1000').catch(()=>null)]);
+  let srv=true;
+  const [rs,ms]=await Promise.all([rpc('ro_list',{p_username:me.u}).catch(()=>{srv=false;return api('rooms?select=*&order=created_at.desc')}),api('messages?select=room_id,username,created_at&created_at=gte.'+since+'&order=created_at.desc&limit=1000').catch(()=>null)]);
   if(ms){RA={};ms.forEach(m=>{const a=RA[m.room_id]||(RA[m.room_id]={last:0,u:new Set()}),t=Date.parse(m.created_at);if(t>a.last)a.last=t;if(Date.now()-t<=ACT.users)a.u.add(String(m.username).toLowerCase())})}else RA=null;
-  RD=rs;drawRooms();
+  RSRV=srv;RD=rs;drawRooms();
  }catch(e){$('rooms').innerHTML='<div class="empty" style="padding:30px 0">Odalar yüklenemedi: '+esc(e.message)+'</div>'}
 }
 function setTab(t){
@@ -555,19 +557,38 @@ document.querySelectorAll('#bn button').forEach(b=>b.onclick=()=>{const t=b.data
 setTab('h');drawCats();
 const CHAIR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8a1 1 0 0 1 1 1v7H7V4a1 1 0 0 1 1-1z"/><path d="M5 11h14v4H5z"/><path d="M7 15v6M17 15v6"/></svg>';
 const PULSE='<svg class="pls" viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M0 12h20l4-9 6 18 5-12 3 3h26"/></svg>';
-function drawSeats(users){
+let RS=null,RSI=null;
+function drawSeats(){
  if(!room)return;
- const t=tgOf(room),seat=(u,host)=>u?`<div class="seat2 on ${host?'host':''}" data-pf="${escA(u)}"><i style="background:linear-gradient(135deg,${t[2]},${t[2]}99)">${esc(u[0].toUpperCase())}</i><span>${esc(u)}</span></div>`:`<div class="seat2" data-seat="1"><i>${CHAIR}</i></div>`;
- const list=[room.owner].concat((users||[]).filter(u=>u.toLowerCase()!=String(room.owner).toLowerCase())).slice(0,10);
- const S=k=>seat(list[k],k==0),pair=(a,b)=>`<div class="pair">${S(a)}${PULSE}${S(b)}</div>`;
+ const t=tgOf(room),S0=RS||{seats:[],members:1},by={};S0.seats.forEach(x=>by[x.seat]=x.u);
+ const mine=me?Object.keys(by).find(k=>by[k].toLowerCase()==me.u.toLowerCase()):undefined;
+ const seat=k=>{const u=by[k];
+  if(!u)return `<div class="seat2" data-seat="${k}"><i>${CHAIR}</i></div>`;
+  const own=u.toLowerCase()==String(room.owner).toLowerCase();
+  return `<div class="seat2 on ${own?'host':''}" ${mine==k?`data-seat="${k}" data-mine="1"`:`data-pf="${escA(u)}"`}><i style="background:linear-gradient(135deg,${t[2]},${t[2]}99)">${esc(u[0].toUpperCase())}${own?'<b class="crn">👑</b>':''}</i><span>${esc(u)}</span></div>`};
+ const pair=(a,b)=>`<div class="pair">${seat(a)}${PULSE}${seat(b)}</div>`;
  $('seats').innerHTML=`<div class="pr top">${pair(0,1)}</div><div class="pr">${pair(2,3)}${pair(4,5)}</div><div class="pr">${pair(6,7)}${pair(8,9)}</div>`;
- $('rcnt').textContent='👤 '+Math.max(1,list.filter(Boolean).length);
+ $('rcnt').textContent='👤 '+Math.max(1,+S0.members||1);
 }
-$('seats').onclick=e=>{if(e.target.closest('[data-seat]'))tw('Koltuk sistemi yakında 🪑')};
+const rsMsg=e=>/Could not find|schema cache|does not exist/i.test(e.message)?'Koltuk sistemi için Supabase kurulumu (halka_oda.sql) gerekli.':e.message;
+async function rsPoll(){
+ const r=room;if(!r)return;
+ try{const d=await rpc('rs_ping',{...cred(),p_room:String(r.id)});if(room===r){RS=d;drawSeats()}}
+ catch(e){if(room===r&&!RS){RS={seats:[],members:1};drawSeats()}}
+}
+$('seats').onclick=async e=>{
+ const el=e.target.closest('[data-seat]');if(!el||!room)return;
+ const mine=!!el.dataset.mine;
+ try{
+  if(mine)await rpc('rs_leave',{...cred(),p_room:String(room.id)});
+  else{await rpc('rs_sit',{...cred(),p_room:String(room.id),p_seat:+el.dataset.seat});tw('Koltuğa oturdun 🪑')}
+  await rsPoll();
+ }catch(er){tw(rsMsg(er));rsPoll()}
+};
 function openRoom(r){
  room=r;lastSig='';
  const rt=tgOf(r);$('sf').closest('section').style.setProperty('--rc',rt[2]);
- $('seats').classList.remove('hide');$('rcnt').classList.remove('hide');drawSeats([]);
+ $('seats').classList.remove('hide');$('rcnt').classList.remove('hide');RS=null;drawSeats();rsPoll();clearInterval(RSI);RSI=setInterval(rsPoll,5000);
  $('rn').textContent=r.name;$('rd').textContent=rt[1]+' · '+(dsc(r)||'@'+r.owner);
  $('sf').classList.remove('hide');
  $('dr').classList.toggle('hide',!me.admin);
@@ -575,7 +596,7 @@ function openRoom(r){
  loadRooms();loadMsgs(true);
  clearInterval(tm);tm=setInterval(()=>loadMsgs(false),3000);
 }
-$('bk').onclick=()=>{$('seats').classList.add('hide');$('rcnt').classList.add('hide');$('app').classList.remove('inroom');clearInterval(tm);room=null;loadRooms()};
+$('bk').onclick=()=>{clearInterval(RSI);if(room&&me&&!me.admin)rpc('rs_leave',{...cred(),p_room:String(room.id)}).catch(()=>{});$('seats').classList.add('hide');$('rcnt').classList.add('hide');$('app').classList.remove('inroom');clearInterval(tm);room=null;loadRooms()};
 
 async function loadMsgs(force){
  if(!room)return;
@@ -583,7 +604,7 @@ async function loadMsgs(force){
   const d=(await api(`messages?room_id=eq.${room.id}&select=*&order=created_at.desc&limit=100`)).reverse();
   const sig=d.map(m=>m.id).join(',');
   if(sig===lastSig&&!force)return;lastSig=sig;
-  const cut=Date.now()-30*60e3,seen=[];d.slice().reverse().forEach(m=>{if(Date.parse(m.created_at)>=cut&&!seen.some(x=>x.toLowerCase()==m.username.toLowerCase()))seen.push(m.username)});drawSeats(seen);
+
   const box=$('msgs'),near=box.scrollHeight-box.scrollTop-box.clientHeight<80;
   box.innerHTML=`<div class="sys">🔔 <b>Sistem:</b> ${esc(room.name)} odasına hoş geldiniz. Lütfen saygılı olun; hakaret ve uygunsuz içeriklerin paylaşılması yasaktır.</div>`+(d.length?d.map(m=>{
    const mine=m.username.toLowerCase()==me.u.toLowerCase();
@@ -617,7 +638,7 @@ $('nr').onclick=()=>{
  $('rc').onclick=async()=>{
   const n=$('rn2').value.trim();if(!n){$('re').textContent='Oda adı gerekli.';return}
   if(!tag){$('re').textContent='Bir etiket seçmelisin.';return}
-  try{await rpc('create_room',{...cred(),p_name:n,p_desc:'§'+tag+'§'+$('rd2').value.trim()});closeM();cat='all';drawCats();loadRooms()}catch(e){$('re').textContent=e.message}
+  try{await rpc('create_room',{...cred(),p_name:n,p_desc:'§'+tag+'§'+$('rd2').value.trim()});await rpc('ro_ping',cred()).catch(()=>{});closeM();cat='all';drawCats();loadRooms()}catch(e){$('re').textContent=e.message}
  };
 };
 
@@ -640,7 +661,8 @@ function setAv(el,name,src){el.textContent='';if(src&&/^(data:image\/|https?:\/\
 function paintTop(){setAv($('av'),me.u,st&&st.avatar);$('gv').textContent=st?st.gold:0;const g=$('gg');if(g)g.textContent=st?st.gold:0}
 async function refreshStats(){try{st=await rpc('stats_get',cred())}catch(e){st=st||{avatar:'',bio:'',gold:0,popularity:0}}paintTop()}
 async function ping(){try{await rpc('online_ping',cred())}catch(e){}try{await rpc('halka_presence',cred())}catch(e){}}
-function initStats(){st=null;paintTop();refreshStats();ping();clearInterval(window._pg);window._pg=setInterval(ping,60000)}
+function ROP(){if(me&&!me.admin)rpc('ro_ping',cred()).catch(()=>{})}
+function initStats(){st=null;paintTop();refreshStats();ping();ROP();clearInterval(window._pg);window._pg=setInterval(ping,60000);clearInterval(window._rop);window._rop=setInterval(ROP,25000)}
 $('av').onclick=()=>openProfile();
 document.querySelectorAll('.q').forEach(b=>b.onclick=()=>{
  if(b.dataset.q=='task')openTasks();else if(b.dataset.q=='rank')openRank();else if(b.dataset.q=='online')openOnline();else modal('<h3>Yakında</h3><p class="sub" style="margin:0">Bu bölüm sonraki aşamada eklenecek.</p>')});
