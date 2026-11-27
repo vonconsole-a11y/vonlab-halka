@@ -451,6 +451,9 @@ section .send .btn{width:44px;height:44px;padding:0;border-radius:50%;font-size:
 .sp-b{border:0;border-radius:14px;padding:11px;font-weight:700;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;color:#fff;background:rgba(255,255,255,.14)}
 .sp-b.buy{background:linear-gradient(135deg,#F7C948,#E8A93A);color:#3b2a00;box-shadow:0 4px 14px rgba(232,169,58,.35)}
 .sp-b.eq{background:linear-gradient(135deg,#7C86F0,#4F5BD5)}
+.sp-d{display:flex;gap:4px}
+.sp-d button{flex:1;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:rgba(255,255,255,.75);border-radius:10px;padding:6px 0;font-size:12px;font-weight:700;cursor:pointer}
+.sp-d button.on{background:linear-gradient(135deg,#7C86F0,#4F5BD5);color:#fff;border-color:transparent}
 .sp-empty{text-align:center;color:rgba(255,255,255,.6);padding:60px 0;font-size:15px}
 .sp-err{color:#FF9C9C;text-align:center;font-size:13px;min-height:20px;padding:10px 16px 0}
 .sp-pav{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#7C86F0,#4F5BD5);display:grid;place-items:center;font-weight:700;font-size:22px}
@@ -859,15 +862,24 @@ var SH={o:[],e:{}};
 const BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2M9 12v1M15 12v1"/></svg>';
 /* [id, ad, fiyat, ek] — fiyatlar magaza_kurulum.sql içindekiyle aynı olmalı */
 const SHOP={
- frame:{n:'Çerçeve',items:[['f1','Altın Halka',100],['f2','Neon Mavi',150],['f3','Gül Pembe',150],['f4','Gökkuşağı',300]]},
- text:{n:'Sohbet Yazısı',items:[['t1','Altın Yazı',80],['t2','Okyanus Mavisi',80],['t3','Gül Pembesi',80],['t4','Gökkuşağı Yazı',200]]},
- bg:{n:'Oda Arka Planı',items:[['b1','Yıldızlı Gece',150],['b2','Gün Batımı',150],['b3','Okyanus',150],['b4','Orman',150]]},
- entry:{n:'Giriş Animasyonu',items:[['e1','Işık Parlaması',120,'✨'],['e2','Konfeti',180,'🎉'],['e3','Ateş',200,'🔥'],['e4','Yıldız Yağmuru',250,'⭐']]},
- title:{n:'Profil Ünvanı',items:[['u1','Yeni Yüz',50,'Yeni Yüz'],['u2','Sohbet Ustası',150,'Sohbet Ustası'],['u3','Efsane',400,'Efsane'],['u4','Altın Üye',600,'Altın Üye']]}
+ frame:{n:'Çerçeve',items:[['f1','Altın Halka',1000],['f2','Neon Mavi',1500],['f3','Gül Pembe',1500],['f4','Gökkuşağı',30000]]},
+ text:{n:'Sohbet Yazısı',items:[['t1','Altın Yazı',800],['t2','Okyanus Mavisi',800],['t3','Gül Pembesi',800],['t4','Gökkuşağı Yazı',20000]]},
+ bg:{n:'Oda Arka Planı',items:[['b1','Yıldızlı Gece',1500],['b2','Gün Batımı',1500],['b3','Okyanus',1500],['b4','Orman',1500]]},
+ entry:{n:'Giriş Animasyonu',items:[['e1','Işık Parlaması',12000,'✨'],['e2','Konfeti',18000,'🎉'],['e3','Ateş',20000,'🔥'],['e4','Yıldız Yağmuru',25000,'⭐']]},
+ title:{n:'Profil Ünvanı',items:[['u1','Yeni Yüz',500,'Yeni Yüz'],['u2','Sohbet Ustası',1500,'Sohbet Ustası'],['u3','Efsane',4000,'Efsane'],['u4','Altın Üye',6000,'Altın Üye']]}
 };
+const ANIMS=['f4','t4','e1','e2','e3','e4'];/* animasyonlu ürünler (fiyat 2 sıfır eklendi) */
+const SH_DAYS=[3,5,10];var SHD={};
+const shDays=id=>SHD[id]||3;
+const shPrice=(it,d)=>Math.round(it.p*(d||3)/3);/* fiyat 3 gün içindir; 5 ve 10 gün orantılı */
+function shLeft(id){const x=SH.x&&SH.x[id];if(!x)return '';const ms=x-Date.now();if(ms<=0)return '';const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return d?d+' gün '+h+' sa':h?h+' sa '+m+' dk':m+' dk'}
 function itemOf(id){for(const k in SHOP){const a=SHOP[k].items.find(x=>x[0]==id);if(a)return{slot:k,id:a[0],n:a[1],p:a[2],x:a[3]}}return null}
 function ttlOf(){const i=SH.e.title&&itemOf(SH.e.title);return i?i.x:''}
-const shNorm=r=>({o:(r&&r.owned)||[],e:(r&&r.eq)||{}});
+const shNorm=r=>{
+ const X=(r&&r.exp)||{},now=Date.now(),dead=id=>X[id]&&X[id]<=now;
+ const o=((r&&r.owned)||[]).filter(id=>!dead(id)),e=Object.assign({},(r&&r.eq)||{});
+ for(const k in e){if(e[k]&&dead(e[k]))delete e[k]}
+ return{o:o,e:e,x:X}};
 async function loadShop(){try{SH=shNorm(await rpc('shop_state',cred()))}catch(e){SH={o:[],e:{},err:1}}applyEq()}
 function applyEq(){
  ['av','bav'].forEach(i=>{const el=$(i);if(!el)return;[...el.classList].filter(c=>c.startsWith('fr-')).forEach(c=>el.classList.remove(c));if(SH.e.frame)el.classList.add('fr-'+SH.e.frame)});
@@ -894,11 +906,13 @@ function openShop(tab,inv){
  if(inv)list=list.filter(i=>SH.o.includes(i.id));
  const grid=list.length?`<div class="sp-grid">`+list.map(i=>{
   const own=SH.o.includes(i.id),on=SH.e[tab]==i.id;
-  const b=own?`<button class="sp-b ${on?'':'eq'}" data-q="${on?'off':'eq'}" data-i="${i.id}">${on?'Çıkar':'Tak'}</button>`:`<button class="sp-b buy" data-q="buy" data-i="${i.id}">${COIN} ${i.p}</button>`;
-  return `<div class="sp-card ${on?'on':''}"><div class="sp-pv">${shPrev(tab,i)}</div><div class="sp-n">${esc(i.n)}</div><div class="sp-s">${on?'✓ Kullanımda':own?'Sahipsin':''}</div>${b}</div>`}).join('')+`</div>`:`<div class="sp-empty">Bu kategoride henüz eşyan yok.<br>Mağazadan alınca burada görünür.</div>`;
+  const dsel=shDays(i.id),lf=own?shLeft(i.id):'';
+  const dch=own?'':`<div class="sp-d">${SH_DAYS.map(d=>`<button class="${d==dsel?'on':''}" data-dd="${d}" data-i="${i.id}">${d} Gün</button>`).join('')}</div>`;
+  const b=own?`<button class="sp-b ${on?'':'eq'}" data-q="${on?'off':'eq'}" data-i="${i.id}">${on?'Çıkar':'Tak'}</button>`:`<button class="sp-b buy" data-q="buy" data-i="${i.id}">${COIN} ${shPrice(i,dsel).toLocaleString('tr-TR')}</button>`;
+  return `<div class="sp-card ${on?'on':''}"><div class="sp-pv">${shPrev(tab,i)}</div><div class="sp-n">${esc(i.n)}</div><div class="sp-s">${on?'✓ Kullanımda':own?'Sahipsin':''}${lf?'<br><span style="color:#FFD66B">⏳ '+lf+'</span>':''}</div>${dch}${b}</div>`}).join('')+`</div>`:`<div class="sp-empty">Bu kategoride henüz eşyan yok.<br>Mağazadan alınca burada görünür.</div>`;
  const sh=$('shp');
  sh.innerHTML=`<div class="sp-top"><button class="sp-back" id="spx" aria-label="Geri">←</button><div class="sp-t">${inv?'Envanterim':'Mağaza'}</div><button class="sp-bag ${inv?'on':''}" id="sbag" title="Envanter">${BAG}${SH.o.length?`<small>${SH.o.length}</small>`:''}</button></div>
- <div class="sp-hero"><div><small>Hesap Bakiyen</small><b>${big} ${st?st.gold:0} Altın</b></div><span class="sp-sp">✨</span></div>
+ <div class="sp-hero"><div><small>Hesap Bakiyen</small><b>${big} ${(st?+st.gold:0).toLocaleString('tr-TR')} Altın</b></div><span class="sp-sp">✨</span></div>
  <div class="sp-cats">${Object.keys(SHOP).map(k=>`<button class="sp-cat ${k==tab?'on':''}" data-t="${k}">${SHOP[k].n}</button>`).join('')}</div>
  <div class="sp-body">${grid}<div class="sp-err" id="se">${SH.err?'Mağaza şu an kullanılamıyor (sunucu kurulumu eksik olabilir).':''}</div></div>`;
  sh.classList.remove('hide');
@@ -906,13 +920,15 @@ function openShop(tab,inv){
  $('sbag').onclick=()=>openShop(tab,!inv);
  sh.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>openShop(b.dataset.t,inv));
  sh.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>shopAct(b.dataset.q,b.dataset.i,tab,inv));
+ sh.querySelectorAll('[data-dd]').forEach(b=>b.onclick=()=>{SHD[b.dataset.i]=+b.dataset.dd;const n=sh.querySelector('.sp-body'),y=n?n.scrollTop:0;openShop(tab,inv);const m=sh.querySelector('.sp-body');if(m)m.scrollTop=y});
 }
 async function shopAct(q,id,tab,inv){
  const it=itemOf(id),e=$('se'),sc=document.querySelector('#shp .sp-body'),y=sc?sc.scrollTop:0;e.textContent='';
  try{
   if(q=='buy'){
-   if((st?+st.gold:0)<it.p){e.textContent='Yetersiz bakiye.';return}
-   SH=shNorm(await rpc('shop_buy',{...cred(),p_item:id}));await refreshStats();
+   const dy=shDays(id),pr=shPrice(it,dy);
+   if((st?+st.gold:0)<pr){e.textContent='Yetersiz bakiye.';return}
+   SH=shNorm(await rpc('shop_buy',{...cred(),p_item:id,p_days:dy}));await refreshStats();
   }else SH=shNorm(await rpc('shop_equip',{...cred(),p_slot:it.slot,p_item:q=='off'?'':id}));
   applyEq();openShop(tab,inv);const n=document.querySelector('#shp .sp-body');if(n)n.scrollTop=y;
  }catch(er){e.textContent=er.message}
@@ -1039,7 +1055,7 @@ const SND={
 };
 try{SND.on=localStorage.getItem('halka_snd')!=='0'}catch(e){}
 document.addEventListener('pointerdown',()=>SND.init(),true);
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,.room');if(b&&!b.disabled)SND.click()},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,.room,.bmh,.bmi,.cat,.gc,.mb,.cv,.ib,.sh,.pl,.pa,.q,.rq,.fro,.seat2,#rmini,.dl,.av,a,summary,select,[data-pf],[data-b],[data-q],[data-t],[data-inv]');if(b&&!b.disabled&&!b.closest('.big.ok,.uc.ok,.dt.ok'))SND.click()},true);
 function sndBtn(){return `<button class="ghost" id="gs" title="Ses">${SND.on?'🔊':'🔇'}</button>`}
 function sndBind(){const b=$('gs');if(b)b.onclick=()=>{SND.on=!SND.on;try{localStorage.setItem('halka_snd',SND.on?'1':'0')}catch(e){}b.textContent=SND.on?'🔊':'🔇';if(SND.on){SND.init();SND.click()}}}
 /* oyun motoru */
