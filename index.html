@@ -461,6 +461,20 @@ section .send .btn{width:44px;height:44px;padding:0;border-radius:50%;font-size:
 .fr-f2{box-shadow:0 0 0 3px #2FD3FF,0 0 10px 2px rgba(47,211,255,.6)}
 .fr-f3{box-shadow:0 0 0 3px #FF5C9A,0 0 10px 2px rgba(255,92,154,.6)}
 .fr-f4{animation:frb 3s linear infinite}
+/* Alev Kanatları — animasyonlu ateş halkası + altın kanat/yakut */
+@property --fa{syntax:'<angle>';inherits:false;initial-value:0deg}
+.fr-f5{position:relative;animation:fr5g 1.3s ease-in-out infinite alternate}
+.fr-f5::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;padding:4px;box-sizing:border-box;
+background:conic-gradient(from var(--fa),#ff2a00,#ff9d00,#fff3a0,#ff9d00,#ff2a00,#b80000,#ff6a00,#ffd23f,#ff2a00);
+-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask-composite:exclude;
+animation:fr5r 2.4s linear infinite,fr5f .45s ease-in-out infinite alternate}
+.fr-f5::after{content:"";position:absolute;left:50%;bottom:0;width:48%;height:24%;transform:translateX(-50%);z-index:3;pointer-events:none;
+background:radial-gradient(circle at 50% 62%,#ff6b86 0 14%,#b3002f 16% 30%,transparent 32%),linear-gradient(180deg,#ffeaa6,#e8a93a 55%,#8a5a10);
+clip-path:polygon(0 0,24% 34%,50% 8%,76% 34%,100% 0,82% 100%,18% 100%);animation:fr5p 1.3s ease-in-out infinite alternate}
+@keyframes fr5r{to{--fa:360deg}}
+@keyframes fr5f{from{filter:brightness(.95) saturate(1.1)}to{filter:brightness(1.35) saturate(1.3)}}
+@keyframes fr5p{from{filter:brightness(1)}to{filter:brightness(1.3) drop-shadow(0 0 3px #ff4d6d)}}
+@keyframes fr5g{0%{box-shadow:0 0 0 1px #ff6a00,0 -4px 9px 2px rgba(255,106,0,.85),0 0 16px 4px rgba(255,60,0,.5)}50%{box-shadow:0 0 0 1px #ff9d00,0 -8px 13px 3px rgba(255,170,30,.9),0 2px 20px 5px rgba(255,70,0,.55)}100%{box-shadow:0 0 0 1px #ffb300,0 -11px 16px 3px rgba(255,205,60,.85),0 -2px 24px 6px rgba(255,60,0,.6)}}
 @keyframes frb{0%,100%{box-shadow:0 0 0 3px #ff4d4d,0 0 12px #ff4d4d}25%{box-shadow:0 0 0 3px #ffd93d,0 0 12px #ffd93d}50%{box-shadow:0 0 0 3px #3dff9a,0 0 12px #3dff9a}75%{box-shadow:0 0 0 3px #4d8dff,0 0 12px #4d8dff}}
 @keyframes rbt{0%,100%{color:#ff7a7a}25%{color:#ffe36b}50%{color:#6bffb0}75%{color:#7aa8ff}}
 #msgs.bg-b1{background:radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 70% 20%,#fff,transparent),radial-gradient(1px 1px at 45% 60%,#fff,transparent),radial-gradient(1.5px 1.5px at 85% 75%,#fff,transparent),linear-gradient(180deg,#0B1030,#1B1F4B)}
@@ -912,13 +926,13 @@ var SH={o:[],e:{}};
 const BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2M9 12v1M15 12v1"/></svg>';
 /* [id, ad, fiyat, ek] — fiyatlar magaza_kurulum.sql içindekiyle aynı olmalı */
 const SHOP={
- frame:{n:'Çerçeve',items:[['f1','Altın Halka',1000],['f2','Neon Mavi',1500],['f3','Gül Pembe',1500],['f4','Gökkuşağı',30000]]},
+ frame:{n:'Çerçeve',items:[['f1','Altın Halka',1000],['f2','Neon Mavi',1500],['f3','Gül Pembe',1500],['f4','Gökkuşağı',30000],['f5','Alev Kanatları',35000]]},
  text:{n:'Sohbet Yazısı',items:[['t1','Altın Yazı',800],['t2','Okyanus Mavisi',800],['t3','Gül Pembesi',800],['t4','Gökkuşağı Yazı',20000]]},
  bg:{n:'Oda Arka Planı',items:[['b1','Yıldızlı Gece',1500],['b2','Gün Batımı',1500],['b3','Okyanus',1500],['b4','Orman',1500]]},
  entry:{n:'Giriş Animasyonu',items:[['e1','Işık Parlaması',12000,'✨'],['e2','Konfeti',18000,'🎉'],['e3','Ateş',20000,'🔥'],['e4','Yıldız Yağmuru',25000,'⭐'],['e5','Elmas Dalga',30000,'💎'],['e6','Neon Şimşek',35000,'⚡']]},
  title:{n:'Profil Ünvanı',items:[['u1','Yeni Yüz',500,'Yeni Yüz'],['u2','Sohbet Ustası',1500,'Sohbet Ustası'],['u3','Efsane',4000,'Efsane'],['u4','Altın Üye',6000,'Altın Üye']]}
 };
-const ANIMS=['f4','t4','e1','e2','e3','e4','e5','e6'];/* animasyonlu ürünler (fiyat 2 sıfır eklendi) */
+const ANIMS=['f4','f5','t4','e1','e2','e3','e4','e5','e6'];/* animasyonlu ürünler (fiyat 2 sıfır eklendi) */
 const SH_DAYS=[3,5,10];var SHD={};
 const shDays=id=>SHD[id]||3;
 const shPrice=(it,d)=>Math.round(it.p*(d||3)/3);/* fiyat 3 gün içindir; 5 ve 10 gün orantılı */
