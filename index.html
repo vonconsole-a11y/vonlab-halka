@@ -403,6 +403,38 @@ section .send{background:transparent;border:0;padding:8px 14px calc(12px + env(s
 section .send input{border-radius:24px;padding:12px 18px;background:color-mix(in srgb,var(--sf) 78%,transparent);border-color:transparent}
 section .send .btn{width:44px;height:44px;padding:0;border-radius:50%;font-size:17px;flex:none}
 .seat2 i{position:relative}.seat2 .crn{position:absolute;top:-10px;right:-4px;font-size:16px;line-height:1}
+
+/* ===== Mağaza ===== */
+.shh{display:flex;align-items:center;gap:10px;margin-bottom:4px}.shh h3{flex:1;margin:0!important}
+.bag{padding:6px 9px!important}.bag svg{width:20px;height:20px;display:block}
+.sbal{font-size:14px;color:var(--mu);margin-bottom:8px}.sbal b{color:var(--ink)}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.sit{border:1px solid var(--ln);border-radius:12px;padding:10px;text-align:center;background:var(--bg);display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:space-between}
+.sit.on{border-color:var(--ac)}.sn{font-size:13px;font-weight:600}
+.sit .m{align-self:center}.bgp{width:100%;height:44px;border-radius:8px}
+.ttl{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;border-radius:10px;background:linear-gradient(135deg,#F7C948,#E8A93A);color:#4a3200}
+.fr-f1{box-shadow:0 0 0 3px #E8A93A,0 0 10px 2px rgba(232,169,58,.6)}
+.fr-f2{box-shadow:0 0 0 3px #2FD3FF,0 0 10px 2px rgba(47,211,255,.6)}
+.fr-f3{box-shadow:0 0 0 3px #FF5C9A,0 0 10px 2px rgba(255,92,154,.6)}
+.fr-f4{animation:frb 3s linear infinite}
+@keyframes frb{0%,100%{box-shadow:0 0 0 3px #ff4d4d,0 0 12px #ff4d4d}25%{box-shadow:0 0 0 3px #ffd93d,0 0 12px #ffd93d}50%{box-shadow:0 0 0 3px #3dff9a,0 0 12px #3dff9a}75%{box-shadow:0 0 0 3px #4d8dff,0 0 12px #4d8dff}}
+.m.me .b.tx-t1{background:#2B2210;border-color:#E8A93A;color:#FFD36B}
+.m.me .b.tx-t2{background:#0F2A3A;border-color:#2FD3FF;color:#8EE6FF}
+.m.me .b.tx-t3{background:#3A1426;border-color:#FF5C9A;color:#FFB3D0}
+.m.me .b.tx-t4{background:#16161c;border-color:#8a8af0;animation:rbt 4s linear infinite}
+@keyframes rbt{0%,100%{color:#ff7a7a}25%{color:#ffe36b}50%{color:#6bffb0}75%{color:#7aa8ff}}
+#msgs.bg-b1{background:radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 70% 20%,#fff,transparent),radial-gradient(1px 1px at 45% 60%,#fff,transparent),radial-gradient(1.5px 1.5px at 85% 75%,#fff,transparent),linear-gradient(180deg,#0B1030,#1B1F4B)}
+#msgs.bg-b2,.bgp.bg-b2{background:linear-gradient(180deg,#FF9966,#FF5E62 55%,#5B3A8C)}
+#msgs.bg-b3,.bgp.bg-b3{background:linear-gradient(180deg,#7FD3F7,#2F7FD0 60%,#0E3A6E)}
+#msgs.bg-b4,.bgp.bg-b4{background:linear-gradient(180deg,#A8D8A0,#4C9A5C 60%,#1F4F34)}
+.bgp.bg-b1{background:linear-gradient(180deg,#0B1030,#1B1F4B)}
+#msgs[class*="bg-"] .empty{color:rgba(255,255,255,.75)}#msgs[class*="bg-"] .m .n{color:rgba(255,255,255,.8)}
+.ent{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}
+.ent b{position:absolute;left:50%;top:38%;transform:translateX(-50%);padding:10px 20px;border-radius:30px;background:rgba(20,20,30,.88);color:#fff;font-size:16px;white-space:nowrap;animation:entb 2.4s ease forwards}
+.ent i{position:absolute;top:-10%;font-style:normal;font-size:24px;animation:entf 2.2s ease-in forwards}
+.ent.rise i{top:105%;animation-name:entr}
+@keyframes entb{0%{opacity:0;transform:translateX(-50%) scale(.6)}15%{opacity:1;transform:translateX(-50%) scale(1.05)}85%{opacity:1}100%{opacity:0}}
+@keyframes entf{to{top:105%}}@keyframes entr{to{top:-10%}}
 </style>
 </head>
 <body>
@@ -579,7 +611,7 @@ function setTab(t){
 }
 document.querySelectorAll('#bn button').forEach(b=>b.onclick=()=>{const t=b.dataset.t;if(t=='h'||t=='r'||t=='m'||t=='k'||t=='b')setTab(t);else modal('<h3>Yakında</h3><p class="sub" style="margin:0">Bu bölüm sonraki aşamada eklenecek.</p>')});
 /* Benim sekmesi: işlevler sonraki aşamada BEN.<anahtar> olarak eklenecek; tanımlı değilse "Yakında" gösterilir */
-const BEN={profile:()=>openProfile()};
+const BEN={profile:()=>openProfile(),shop:()=>openShop()};
 document.querySelectorAll('#hubB [data-b]').forEach(b=>b.onclick=()=>{const f=BEN[b.dataset.b];if(f)f();else modal('<h3>'+esc(b.dataset.n)+'</h3><p class="sub" style="margin:0">Yakında. Bu bölüm sonraki aşamada eklenecek.</p>')});
 setTab('h');drawCats();
 const CHAIR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8a1 1 0 0 1 1 1v7H7V4a1 1 0 0 1 1-1z"/><path d="M5 11h14v4H5z"/><path d="M7 15v6M17 15v6"/></svg>';
@@ -638,7 +670,7 @@ function openRoom(r){
  $('dr').classList.toggle('hide',!me.admin);
  $('app').classList.add('inroom');$('lv').classList.remove('hide');$('rmini').classList.add('hide');
  loadRooms();loadMsgs(true);ownerSit(r);ownerBeat();
- clearInterval(tm);tm=setInterval(()=>loadMsgs(false),3000);
+ clearInterval(tm);tm=setInterval(()=>loadMsgs(false),3000);playEntry();
 }
 function isMob(){return matchMedia('(max-width:720px)').matches}
 function minimizeRoom(){
@@ -695,7 +727,7 @@ async function loadMsgs(force){
   box.innerHTML=`<div class="sys">🔔 <b>Sistem:</b> ${esc(room.name)} odasına hoş geldiniz. Lütfen saygılı olun; hakaret ve uygunsuz içeriklerin paylaşılması yasaktır.</div>`+(d.length?d.map(m=>{
    const mine=m.username.toLowerCase()==me.u.toLowerCase();
    const t=new Date(m.created_at).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
-   return `<div class="m ${mine?'me':''}"><div class="n">${mine?'':esc(m.username)+' · '}${t}${me.admin?`<button class="x" data-d="${m.id}">sil</button>`:''}</div><div class="b">${esc(m.content)}</div></div>`}).join(''):'<div class="empty">Henüz mesaj yok. İlk mesajı sen yaz.</div>');
+   return `<div class="m ${mine?'me':''}"><div class="n">${mine?(ttlOf()?`<span class="ttl">${esc(ttlOf())}</span> `:''):esc(m.username)+' · '}${t}${me.admin?`<button class="x" data-d="${m.id}">sil</button>`:''}</div><div class="b ${mine&&SH.e.text?'tx-'+SH.e.text:''}">${esc(m.content)}</div></div>`}).join(''):'<div class="empty">Henüz mesaj yok. İlk mesajı sen yaz.</div>');
   box.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{await rpc('admin_delete_message',{p_admin:me.p,p_id:+b.dataset.d});loadMsgs(true)});
   if(near||force)box.scrollTop=box.scrollHeight;
  }catch(e){}
@@ -769,11 +801,11 @@ $('adm').onclick=()=>{
 /* ===== Aşama 1: profil, altın, görevler ===== */
 var st;
 function setAv(el,name,src){el.textContent='';if(src&&/^(data:image\/|https?:\/\/)/.test(src)){const i=new Image();i.src=src;el.appendChild(i)}else el.textContent=(name||'?')[0].toUpperCase()}
-function paintTop(){setAv($('av'),me.u,st&&st.avatar);setAv($('bav'),me.u,st&&st.avatar);$('bnm').textContent=me.u;$('gv').textContent=st?st.gold:0;const g=$('gg');if(g)g.textContent=st?st.gold:0}
+function paintTop(){setAv($('av'),me.u,st&&st.avatar);setAv($('bav'),me.u,st&&st.avatar);$('bnm').textContent=me.u;$('gv').textContent=st?st.gold:0;const g=$('gg');if(g)g.textContent=st?st.gold:0;applyEq()}
 async function refreshStats(){try{st=await rpc('stats_get',cred())}catch(e){st=st||{avatar:'',bio:'',gold:0,popularity:0}}paintTop()}
 async function ping(){try{await rpc('online_ping',cred())}catch(e){}try{await rpc('halka_presence',cred())}catch(e){}}
 function ROP(){if(me&&!me.admin)rpc('ro_ping',cred()).catch(()=>{})}
-function initStats(){st=null;paintTop();refreshStats();ping();ROP();clearInterval(window._pg);window._pg=setInterval(ping,60000);clearInterval(window._rop);window._rop=setInterval(ROP,25000)}
+function initStats(){SH={o:[],e:{}};loadShop();st=null;paintTop();refreshStats();ping();ROP();clearInterval(window._pg);window._pg=setInterval(ping,60000);clearInterval(window._rop);window._rop=setInterval(ROP,25000)}
 $('av').onclick=()=>openProfile();
 document.querySelectorAll('.q').forEach(b=>b.onclick=()=>{
  if(b.dataset.q=='task')openTasks();else if(b.dataset.q=='rank')openRank();else if(b.dataset.q=='online')openOnline();else modal('<h3>Yakında</h3><p class="sub" style="margin:0">Bu bölüm sonraki aşamada eklenecek.</p>')});
@@ -785,15 +817,76 @@ function shrink(f){return new Promise((ok,no)=>{const i=new Image(),u=URL.create
 
 function openProfile(){
  const s=st||{avatar:'',bio:'',gold:0,popularity:0};let na=null;
- modal(`<div class="av big" id="pav"></div><div style="text-align:center;font-weight:600;font-size:17px">${esc(me.u)}</div>
+ modal(`<div class="av big" id="pav"></div><div style="text-align:center;font-weight:600;font-size:17px">${esc(me.u)}</div>${ttlOf()?`<div style="text-align:center;margin-top:4px"><span class="ttl">${esc(ttlOf())}</span></div>`:''}
  <div class="stat"><span>Popülerlik: <b>${s.popularity}</b></span><span>Altın: <b>${s.gold}</b></span></div>
  <input type="file" id="pf" accept="image/*" class="hide"><button class="ghost" id="pc" style="display:block;margin:0 auto 16px">Fotoğrafı değiştir</button>
  <div class="f"><label>Profil açıklaması</label><textarea id="pb" rows="3" maxlength="200">${esc(s.bio)}</textarea></div>
  <div class="err" id="pe"></div><button class="btn" id="ps">Kaydet</button>`);
- setAv($('pav'),me.u,s.avatar);
+ setAv($('pav'),me.u,s.avatar);if(SH.e.frame)$('pav').classList.add('fr-'+SH.e.frame);
  $('pc').onclick=()=>$('pf').click();
  $('pf').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('pe').textContent='Yükleniyor…';$('ps').disabled=true;try{na=await shrink(f);setAv($('pav'),me.u,na);$('pe').textContent=''}catch(er){$('pe').textContent=er.message}$('ps').disabled=false};
  $('ps').onclick=async()=>{try{st=await rpc('stats_update',{...cred(),p_bio:$('pb').value.trim(),p_avatar:na!==null?na:s.avatar});paintTop();closeM()}catch(er){$('pe').textContent=er.message}};
+}
+
+
+/* ===== Mağaza ===== */
+var SH={o:[],e:{}};
+const BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2M9 12v1M15 12v1"/></svg>';
+/* [id, ad, fiyat, ek] — fiyatlar magaza_kurulum.sql içindekiyle aynı olmalı */
+const SHOP={
+ frame:{n:'Çerçeve',items:[['f1','Altın Halka',100],['f2','Neon Mavi',150],['f3','Gül Pembe',150],['f4','Gökkuşağı',300]]},
+ text:{n:'Sohbet Yazısı',items:[['t1','Altın Yazı',80],['t2','Okyanus Mavisi',80],['t3','Gül Pembesi',80],['t4','Gökkuşağı Yazı',200]]},
+ bg:{n:'Oda Arka Planı',items:[['b1','Yıldızlı Gece',150],['b2','Gün Batımı',150],['b3','Okyanus',150],['b4','Orman',150]]},
+ entry:{n:'Giriş Animasyonu',items:[['e1','Işık Parlaması',120,'✨'],['e2','Konfeti',180,'🎉'],['e3','Ateş',200,'🔥'],['e4','Yıldız Yağmuru',250,'⭐']]},
+ title:{n:'Profil Ünvanı',items:[['u1','Yeni Yüz',50,'Yeni Yüz'],['u2','Sohbet Ustası',150,'Sohbet Ustası'],['u3','Efsane',400,'Efsane'],['u4','Altın Üye',600,'Altın Üye']]}
+};
+function itemOf(id){for(const k in SHOP){const a=SHOP[k].items.find(x=>x[0]==id);if(a)return{slot:k,id:a[0],n:a[1],p:a[2],x:a[3]}}return null}
+function ttlOf(){const i=SH.e.title&&itemOf(SH.e.title);return i?i.x:''}
+const shNorm=r=>({o:(r&&r.owned)||[],e:(r&&r.eq)||{}});
+async function loadShop(){try{SH=shNorm(await rpc('shop_state',cred()))}catch(e){SH={o:[],e:{},err:1}}applyEq()}
+function applyEq(){
+ ['av','bav'].forEach(i=>{const el=$(i);if(!el)return;[...el.classList].filter(c=>c.startsWith('fr-')).forEach(c=>el.classList.remove(c));if(SH.e.frame)el.classList.add('fr-'+SH.e.frame)});
+ const m=$('msgs');if(!m)return;[...m.classList].filter(c=>c.startsWith('bg-')).forEach(c=>m.classList.remove(c));if(SH.e.bg)m.classList.add('bg-'+SH.e.bg);
+}
+function playEntry(){
+ const it=SH.e.entry&&itemOf(SH.e.entry);if(!it)return;
+ const d=document.createElement('div');d.className='ent'+(it.id=='e3'?' rise':'');
+ let h=`<b>${it.x} ${esc(me.u)} odaya girdi ${it.x}</b>`;
+ for(let i=0;i<16;i++)h+=`<i style="left:${Math.random()*95}%;animation-delay:${(Math.random()*.9).toFixed(2)}s">${it.x}</i>`;
+ d.innerHTML=h;document.body.appendChild(d);setTimeout(()=>d.remove(),3400);
+}
+function shPrev(slot,it){
+ if(slot=='frame')return `<div class="av fr-${it.id}" style="width:44px;height:44px;margin:6px auto;cursor:default">${esc((me.u[0]||'?').toUpperCase())}</div>`;
+ if(slot=='text')return `<div class="m me" style="max-width:none"><div class="b tx-${it.id}">Merhaba!</div></div>`;
+ if(slot=='bg')return `<div class="bgp bg-${it.id}"></div>`;
+ if(slot=='entry')return `<div style="font-size:30px;line-height:44px">${it.x}</div>`;
+ return `<div style="line-height:44px"><span class="ttl">${esc(it.x)}</span></div>`;
+}
+function openShop(tab,inv){
+ tab=tab||'frame';inv=!!inv;
+ let list=SHOP[tab].items.map(a=>({slot:tab,id:a[0],n:a[1],p:a[2],x:a[3]}));
+ if(inv)list=list.filter(i=>SH.o.includes(i.id));
+ const grid=list.length?`<div class="sgrid">`+list.map(i=>{
+  const own=SH.o.includes(i.id),on=SH.e[tab]==i.id;
+  const b=own?`<button class="btn sm" data-q="${on?'off':'eq'}" data-i="${i.id}" ${on?'style="background:var(--mu)"':''}>${on?'Çıkar':'Tak'}</button>`:`<button class="btn sm" data-q="buy" data-i="${i.id}">${COIN} ${i.p}</button>`;
+  return `<div class="sit ${on?'on':''}">${shPrev(tab,i)}<div class="sn">${esc(i.n)}</div>${b}</div>`}).join('')+`</div>`:`<div class="empty" style="padding:24px 0">Bu kategoride henüz eşyan yok.</div>`;
+ modal(`<div class="shh"><h3>${inv?'Envanterim':'Mağaza'}</h3><button class="ghost bag ${inv?'ac':''}" id="sbag" title="Envanter">${BAG}</button></div>
+ <div class="sbal">Hesap Bakiyen: <b>${COIN} ${st?st.gold:0} Altın</b></div>
+ <div class="cats" style="padding:0 0 4px">${Object.keys(SHOP).map(k=>`<button class="cat ${k==tab?'on':''}" data-t="${k}">${SHOP[k].n}</button>`).join('')}</div>
+ ${grid}<div class="err" id="se">${SH.err?'Mağaza şu an kullanılamıyor (sunucu kurulumu eksik olabilir).':''}</div>`);
+ $('sbag').onclick=()=>openShop(tab,!inv);
+ $('mc').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>openShop(b.dataset.t,inv));
+ $('mc').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>shopAct(b.dataset.q,b.dataset.i,tab,inv));
+}
+async function shopAct(q,id,tab,inv){
+ const it=itemOf(id),e=$('se');e.textContent='';
+ try{
+  if(q=='buy'){
+   if((st?+st.gold:0)<it.p){e.textContent='Yetersiz bakiye.';return}
+   SH=shNorm(await rpc('shop_buy',{...cred(),p_item:id}));await refreshStats();
+  }else SH=shNorm(await rpc('shop_equip',{...cred(),p_slot:it.slot,p_item:q=='off'?'':id}));
+  applyEq();openShop(tab,inv);
+ }catch(er){e.textContent=er.message}
 }
 
 function rwTxt(t){const a=[];if(t.gold)a.push('+'+t.gold+' altın');if(t.pop)a.push('+'+t.pop+' popülerlik');return a.join(' · ')}
