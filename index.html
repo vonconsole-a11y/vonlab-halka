@@ -372,6 +372,7 @@ aside{overflow-y:auto}
    <div class="gh">Oyunlar</div>
    <button class="gc" data-g="domino"><span class="ol"></span><span class="t">Domino</span><span class="s">2-4 kişilik</span><svg viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(-16 40 42)"><rect x="16" y="6" width="40" height="68" rx="7" fill="#FAF8F2" stroke="#3a2a1a" stroke-width="3"/><line x1="16" y1="40" x2="56" y2="40" stroke="#3a2a1a" stroke-width="3"/><circle cx="28" cy="18" r="3.6" fill="#222"/><circle cx="44" cy="28" r="3.6" fill="#222"/><circle cx="28" cy="50" r="3.6" fill="#222"/><circle cx="44" cy="50" r="3.6" fill="#222"/><circle cx="28" cy="62" r="3.6" fill="#222"/><circle cx="44" cy="62" r="3.6" fill="#222"/></g><g transform="rotate(14 86 42)"><rect x="66" y="6" width="40" height="68" rx="7" fill="#FAF8F2" stroke="#3a2a1a" stroke-width="3"/><line x1="66" y1="40" x2="106" y2="40" stroke="#3a2a1a" stroke-width="3"/><circle cx="76" cy="16" r="3.6" fill="#222"/><circle cx="96" cy="16" r="3.6" fill="#222"/><circle cx="86" cy="26" r="3.6" fill="#222"/><circle cx="76" cy="34" r="3.6" fill="#222"/><circle cx="96" cy="34" r="3.6" fill="#222"/><circle cx="76" cy="50" r="3.6" fill="#222"/><circle cx="86" cy="58" r="3.6" fill="#222"/><circle cx="96" cy="66" r="3.6" fill="#222"/></g></svg></button>
    <button class="gc" data-g="uno" style="background:linear-gradient(135deg,#E4504A,#B3261E);box-shadow:0 4px 0 #7E1710"><span class="ol"></span><span class="t">Uno</span><span class="s">2-4 kişilik · 5 dk</span><svg viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(-20 36 44)"><rect x="14" y="8" width="38" height="58" rx="7" fill="#F2B632" stroke="#fff" stroke-width="3"/><text x="33" y="45" font-size="22" font-weight="800" fill="#fff" text-anchor="middle">7</text></g><g transform="rotate(-2 62 44)"><rect x="42" y="8" width="38" height="58" rx="7" fill="#3D7FE0" stroke="#fff" stroke-width="3"/><text x="61" y="45" font-size="18" font-weight="800" fill="#fff" text-anchor="middle">+2</text></g><g transform="rotate(18 90 44)"><rect x="70" y="8" width="38" height="58" rx="7" fill="#3FA86B" stroke="#fff" stroke-width="3"/><text x="89" y="45" font-size="22" font-weight="800" fill="#fff" text-anchor="middle">⊘</text></g></svg></button>
+   <div style="padding:6px 16px 14px"><button class="btn" id="gInv">👥 Arkadaşlarını davet et</button></div>
    </div>
    <div id="hubR" class="hide"><div class="rh">Sohbet Odaları <button class="ghost" id="nr">+ Oda kur</button></div><div class="cats" id="cats"></div><div class="list" id="rooms"></div></div>
    <div id="hubM" class="hide"><div class="rh">Mesajlar <button class="rq" id="rq" title="Arkadaşlık istekleri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M19 7.5v6M16 10.5h6"/></svg><i class="bdg hide" id="rqb"></i></button></div><div class="list" id="mlist"></div></div>
@@ -750,8 +751,9 @@ function dmModes(){
  <div class="mg"><button class="mb" data-n="2" data-p="0"><b>2 Kişilik</b><small>Ücretsiz</small></button><button class="mb" data-n="4" data-p="0"><b>4 Kişilik</b><small>Ücretsiz</small></button></div>
  <p class="gl">Ücretli</p>
  <div class="mg"><button class="mb paid" data-n="2" data-p="1"><b>2 Kişilik</b><small>${COIN} 10 Altın</small><span class="rw">Kazanana 20 altın</span></button><button class="mb paid" data-n="4" data-p="1"><b>4 Kişilik</b><small>${COIN} 20 Altın</small><span class="rw">Kazanana 80 altın</span></button></div>
+ <button class="btn" id="gInv2" style="margin-top:12px">👥 Arkadaşlarını davet et</button>
  <p class="rw" style="text-align:center;margin-top:4px">Rakipler bilgisayar (bot) oyuncularıdır.</p></div>`;
- $('gb').onclick=dmClose;sndBind();
+ $('gb').onclick=dmClose;sndBind();$('gInv2').onclick=openInvite;
  $('gp').querySelectorAll('.mb').forEach(b=>b.onclick=()=>dmStart(+b.dataset.n,b.dataset.p=='1'));
 }
 
@@ -1226,8 +1228,9 @@ function unModes(){
  <div class="mg"><button class="mb" data-n="2" data-p="0"><b>2 Kişilik</b><small>Ücretsiz</small></button><button class="mb" data-n="4" data-p="0"><b>4 Kişilik</b><small>Ücretsiz</small></button></div>
  <p class="gl">Ücretli</p>
  <div class="mg"><button class="mb paid" data-n="2" data-p="1"><b>2 Kişilik</b><small>${COIN} 10 Altın</small><span class="rw">Kazanana 20 altın</span></button><button class="mb paid" data-n="4" data-p="1"><b>4 Kişilik</b><small>${COIN} 20 Altın</small><span class="rw">Kazanana 80 altın</span></button></div>
+ <button class="btn" id="gInv2" style="margin-top:12px">👥 Arkadaşlarını davet et</button>
  <p class="rw" style="text-align:center;margin-top:4px">Rakipler bilgisayar (bot) oyuncularıdır.</p></div>`;
- $('gb').onclick=unClose;sndBind();
+ $('gb').onclick=unClose;sndBind();$('gInv2').onclick=openInvite;
  $('gp').querySelectorAll('.mb').forEach(b=>b.onclick=()=>unStart(+b.dataset.n,b.dataset.p=='1'));
 }
 async function unStart(n,paid){
@@ -1431,6 +1434,45 @@ async function uEnd(w){
 }
 window.addEventListener('resize',()=>{if(U)uFit()});
 document.querySelectorAll('.gc').forEach(b=>b.onclick=()=>{if(b.dataset.g=='domino')openDomino();else if(b.dataset.g=='uno')openUno()});
+
+/* Oyunlar: arkadaşlarını davet et (Aşama 1: buton + arkadaş listesi) */
+const IVG={domino:'Domino',uno:'Uno'};
+let IVGAME='domino';
+async function openInvite(){
+ const gp=$('gp'),inG=!gp.classList.contains('hide'),t=inG&&gp.querySelector('.gph b');
+ IVGAME=t&&t.textContent=='Uno'?'uno':'domino';
+ modal('<h3>Arkadaşlarını davet et</h3><div class="mg" id="ivg" style="margin-bottom:10px"></div><div class="err" id="ive"></div><div id="ivl" class="empty">Yükleniyor…</div><p class="rw" style="margin-top:10px">Davet 2 dakika geçerlidir. Birlikte oynama bir sonraki aşamada eklenecek.</p>');
+ const gb=()=>{$('ivg').innerHTML=Object.keys(IVG).map(k=>`<button class="mb ${k==IVGAME?'paid':''}" data-k="${k}"><b>${IVG[k]}</b></button>`).join('');
+  $('ivg').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{IVGAME=b.dataset.k;gb()})};gb();
+ try{
+  const l=(await rpc('halka_friends',cred())||[]).slice().sort((x,y)=>(!!y.online-!!x.online)||x.username.localeCompare(y.username,'tr'));
+  const box=$('ivl');if(!box)return;box.className='';
+  box.innerHTML=l.length?l.map((f,i)=>`<div class="row"><div class="fr"><i class="dot ${f.online?'on':''}"></i><div>${esc(f.username)}<br><small>${seenTxt(f)}</small></div></div><button class="btn sm" data-i="${i}">Davet et</button></div>`).join(''):'<div class="empty" style="padding:20px 0">Henüz arkadaşın yok. Keşfet veya Sıralama bölümünden arkadaş ekleyebilirsin.</div>';
+  box.querySelectorAll('[data-i]').forEach(b=>b.onclick=async()=>{
+   b.disabled=true;$('ive').textContent='';
+   try{await rpc('ginv_send',{...cred(),p_to:l[+b.dataset.i].username,p_game:IVGAME});b.textContent='Gönderildi ✓';tw(IVG[IVGAME]+' daveti gönderildi')}
+   catch(e){b.disabled=false;const m=$('ive');if(m)m.textContent=/Could not find|schema cache|does not exist/i.test(e.message)?'Bu özellik için Supabase kurulumu (halka_davet.sql) gerekli.':e.message}});
+ }catch(e){const box=$('ivl');if(box){box.className='empty';box.textContent=setupMsg(e)}}
+}
+$('gInv').onclick=openInvite;
+
+/* Gelen davetler + gönderdiklerimin cevabı */
+const IVSHOWN=new Set(),IVNOTE=new Set();
+async function pollInv(){
+ if(!me||me.admin||document.hidden)return;
+ try{
+  const d=await rpc('ginv_inbox',cred());
+  (d.sent||[]).forEach(s=>{if(s.status!='pending'&&!IVNOTE.has(s.id)){IVNOTE.add(s.id);tw(s.status=='accepted'?s.to_u+' '+IVG[s.game]+' davetini kabul etti 🎉':s.to_u+' daveti reddetti')}});
+  const inc=(d.incoming||[]).find(x=>!IVSHOWN.has(x.id));
+  if(!inc)return;
+  if(!$('modal').classList.contains('hide')){tw(inc.from_u+' seni '+IVG[inc.game]+' oynamaya davet ediyor');return}
+  IVSHOWN.add(inc.id);
+  modal(`<h3>🎲 Oyun daveti</h3><p style="margin-bottom:14px"><b>${esc(inc.from_u)}</b> seni <b>${IVG[inc.game]||esc(inc.game)}</b> oynamaya davet ediyor.</p><div style="display:flex;gap:8px"><button class="btn" id="ivy">Kabul et</button><button class="ghost" id="ivn" style="flex:1">Reddet</button></div>`);
+  const ans=async ok=>{try{await rpc('ginv_resp',{...cred(),p_id:inc.id,p_ok:ok});closeM();tw(ok?'Davet kabul edildi. Birlikte oynama yakında!':'Davet reddedildi')}catch(e){closeM();tw('Davet artık geçerli değil')}};
+  $('ivy').onclick=()=>ans(true);$('ivn').onclick=()=>ans(false);
+ }catch(e){}
+}
+clearInterval(window._ivi);window._ivi=setInterval(pollInv,5000);
 </script>
 </body>
 </html>
