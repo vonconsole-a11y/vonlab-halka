@@ -405,23 +405,13 @@ section .send .btn{width:44px;height:44px;padding:0;border-radius:50%;font-size:
 .seat2 i{position:relative}.seat2 .crn{position:absolute;top:-10px;right:-4px;font-size:16px;line-height:1}
 
 /* ===== Mağaza ===== */
-.shh{display:flex;align-items:center;gap:10px;margin-bottom:4px}.shh h3{flex:1;margin:0!important}
-.bag{padding:6px 9px!important}.bag svg{width:20px;height:20px;display:block}
-.sbal{font-size:14px;color:var(--mu);margin-bottom:8px}.sbal b{color:var(--ink)}
-.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
-.sit{border:1px solid var(--ln);border-radius:12px;padding:10px;text-align:center;background:var(--bg);display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:space-between}
-.sit.on{border-color:var(--ac)}.sn{font-size:13px;font-weight:600}
-.sit .m{align-self:center}.bgp{width:100%;height:44px;border-radius:8px}
+.bgp{width:100%;height:100%;border-radius:12px}
 .ttl{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;border-radius:10px;background:linear-gradient(135deg,#F7C948,#E8A93A);color:#4a3200}
 .fr-f1{box-shadow:0 0 0 3px #E8A93A,0 0 10px 2px rgba(232,169,58,.6)}
 .fr-f2{box-shadow:0 0 0 3px #2FD3FF,0 0 10px 2px rgba(47,211,255,.6)}
 .fr-f3{box-shadow:0 0 0 3px #FF5C9A,0 0 10px 2px rgba(255,92,154,.6)}
 .fr-f4{animation:frb 3s linear infinite}
 @keyframes frb{0%,100%{box-shadow:0 0 0 3px #ff4d4d,0 0 12px #ff4d4d}25%{box-shadow:0 0 0 3px #ffd93d,0 0 12px #ffd93d}50%{box-shadow:0 0 0 3px #3dff9a,0 0 12px #3dff9a}75%{box-shadow:0 0 0 3px #4d8dff,0 0 12px #4d8dff}}
-.m.me .b.tx-t1{background:#2B2210;border-color:#E8A93A;color:#FFD36B}
-.m.me .b.tx-t2{background:#0F2A3A;border-color:#2FD3FF;color:#8EE6FF}
-.m.me .b.tx-t3{background:#3A1426;border-color:#FF5C9A;color:#FFB3D0}
-.m.me .b.tx-t4{background:#16161c;border-color:#8a8af0;animation:rbt 4s linear infinite}
 @keyframes rbt{0%,100%{color:#ff7a7a}25%{color:#ffe36b}50%{color:#6bffb0}75%{color:#7aa8ff}}
 #msgs.bg-b1{background:radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 70% 20%,#fff,transparent),radial-gradient(1px 1px at 45% 60%,#fff,transparent),radial-gradient(1.5px 1.5px at 85% 75%,#fff,transparent),linear-gradient(180deg,#0B1030,#1B1F4B)}
 #msgs.bg-b2,.bgp.bg-b2{background:linear-gradient(180deg,#FF9966,#FF5E62 55%,#5B3A8C)}
@@ -435,6 +425,40 @@ section .send .btn{width:44px;height:44px;padding:0;border-radius:50%;font-size:
 .ent.rise i{top:105%;animation-name:entr}
 @keyframes entb{0%{opacity:0;transform:translateX(-50%) scale(.6)}15%{opacity:1;transform:translateX(-50%) scale(1.05)}85%{opacity:1}100%{opacity:0}}
 @keyframes entf{to{top:105%}}@keyframes entr{to{top:-10%}}
+
+/* tam ekran mağaza */
+.shp{position:fixed;inset:0;z-index:25;display:flex;flex-direction:column;color:#fff;background:radial-gradient(120% 60% at 50% -10%,#3b2a7a 0%,#1b1440 45%,#0d0a1f 100%);font-family:inherit}
+.sp-top{display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 8px;flex:none}
+.sp-back,.sp-bag{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#fff;font-size:20px;cursor:pointer;display:grid;place-items:center;position:relative;padding:0;backdrop-filter:blur(8px)}
+.sp-bag svg{width:22px;height:22px}.sp-bag.on{background:linear-gradient(135deg,#F7C948,#E8A93A);color:#3b2a00;border-color:transparent}
+.sp-bag small{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:#FF5C9A;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 4px}
+.sp-t{flex:1;font-size:22px;font-weight:800;letter-spacing:.3px}
+.sp-hero{margin:6px 16px 14px;padding:16px 18px;border-radius:20px;background:linear-gradient(135deg,rgba(247,201,72,.22),rgba(232,169,58,.06));border:1px solid rgba(247,201,72,.45);display:flex;align-items:center;gap:14px;box-shadow:0 8px 28px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12);flex:none}
+.sp-hero small{display:block;font-size:12px;color:rgba(255,255,255,.65);letter-spacing:.6px;text-transform:uppercase}
+.sp-hero b{font-size:28px;font-weight:800;color:#FFD66B;display:flex;align-items:center;gap:8px;line-height:1.2}
+.sp-hero .sp-sp{margin-left:auto;font-size:34px;opacity:.9}
+.sp-cats{display:flex;gap:8px;overflow:auto;padding:0 16px 12px;flex:none;scrollbar-width:none}.sp-cats::-webkit-scrollbar{display:none}
+.sp-cat{flex:none;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:rgba(255,255,255,.75);padding:9px 16px;border-radius:22px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.sp-cat.on{background:linear-gradient(135deg,#F7C948,#E8A93A);color:#3b2a00;border-color:transparent;box-shadow:0 4px 14px rgba(232,169,58,.4)}
+.sp-body{flex:1;overflow:auto;padding:0 16px calc(24px + env(safe-area-inset-bottom,0px))}
+.sp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;max-width:900px;margin:0 auto}
+.sp-card{border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:8px;background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.12);box-shadow:0 6px 20px rgba(0,0,0,.3);transition:transform .15s}
+.sp-card:active{transform:scale(.98)}
+.sp-card.on{border-color:#F7C948;box-shadow:0 0 0 1px #F7C948,0 8px 26px rgba(247,201,72,.25)}
+.sp-pv{height:96px;border-radius:14px;background:rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.sp-n{font-weight:700;font-size:15px;text-align:center}
+.sp-s{font-size:12px;text-align:center;color:#8EE6A8;min-height:16px}
+.sp-b{border:0;border-radius:14px;padding:11px;font-weight:700;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;color:#fff;background:rgba(255,255,255,.14)}
+.sp-b.buy{background:linear-gradient(135deg,#F7C948,#E8A93A);color:#3b2a00;box-shadow:0 4px 14px rgba(232,169,58,.35)}
+.sp-b.eq{background:linear-gradient(135deg,#7C86F0,#4F5BD5)}
+.sp-empty{text-align:center;color:rgba(255,255,255,.6);padding:60px 0;font-size:15px}
+.sp-err{color:#FF9C9C;text-align:center;font-size:13px;min-height:20px;padding:10px 16px 0}
+.sp-pav{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#7C86F0,#4F5BD5);display:grid;place-items:center;font-weight:700;font-size:22px}
+.tb{padding:9px 14px;border-radius:14px;font-size:14px;font-weight:600;background:#4F5BD5;color:#fff}
+.shp .tb.tx-t1,#app section #msgs .m.me .b.tx-t1{background:#2B2210;border-color:#E8A93A;color:#FFD36B;box-shadow:inset 0 0 0 1px #E8A93A}
+.shp .tb.tx-t2,#app section #msgs .m.me .b.tx-t2{background:#0F2A3A;border-color:#2FD3FF;color:#8EE6FF;box-shadow:inset 0 0 0 1px #2FD3FF}
+.shp .tb.tx-t3,#app section #msgs .m.me .b.tx-t3{background:#3A1426;border-color:#FF5C9A;color:#FFB3D0;box-shadow:inset 0 0 0 1px #FF5C9A}
+.shp .tb.tx-t4,#app section #msgs .m.me .b.tx-t4{background:#16161c;border-color:#8a8af0;animation:rbt 4s linear infinite;box-shadow:inset 0 0 0 1px #8a8af0}
 </style>
 </head>
 <body>
@@ -494,6 +518,7 @@ section .send .btn{width:44px;height:44px;padding:0;border-radius:50%;font-size:
 
 <div id="modal" class="ov hide"><div class="card" id="mc"></div></div>
 <div id="gp" class="gp hide"></div>
+<div id="shp" class="shp hide"></div>
 <div id="pf" class="gp hide"></div><div id="dmv" class="gp hide"></div><input type="file" id="kf" accept="image/*" class="hide"><div id="toast"></div><input type="file" id="cf" accept="image/*" class="hide">
 
 
@@ -856,36 +881,40 @@ function playEntry(){
  d.innerHTML=h;document.body.appendChild(d);setTimeout(()=>d.remove(),3400);
 }
 function shPrev(slot,it){
- if(slot=='frame')return `<div class="av fr-${it.id}" style="width:44px;height:44px;margin:6px auto;cursor:default">${esc((me.u[0]||'?').toUpperCase())}</div>`;
- if(slot=='text')return `<div class="m me" style="max-width:none"><div class="b tx-${it.id}">Merhaba!</div></div>`;
+ if(slot=='frame')return `<div class="sp-pav fr-${it.id}">${esc((me.u[0]||'?').toUpperCase())}</div>`;
+ if(slot=='text')return `<div class="tb tx-${it.id}">Merhaba!</div>`;
  if(slot=='bg')return `<div class="bgp bg-${it.id}"></div>`;
- if(slot=='entry')return `<div style="font-size:30px;line-height:44px">${it.x}</div>`;
- return `<div style="line-height:44px"><span class="ttl">${esc(it.x)}</span></div>`;
+ if(slot=='entry')return `<div style="font-size:44px">${it.x}</div>`;
+ return `<span class="ttl" style="font-size:14px;padding:4px 14px">${esc(it.x)}</span>`;
 }
 function openShop(tab,inv){
  tab=tab||'frame';inv=!!inv;
+ const big=COIN.replace('width="16" height="16"','width="24" height="24"');
  let list=SHOP[tab].items.map(a=>({slot:tab,id:a[0],n:a[1],p:a[2],x:a[3]}));
  if(inv)list=list.filter(i=>SH.o.includes(i.id));
- const grid=list.length?`<div class="sgrid">`+list.map(i=>{
+ const grid=list.length?`<div class="sp-grid">`+list.map(i=>{
   const own=SH.o.includes(i.id),on=SH.e[tab]==i.id;
-  const b=own?`<button class="btn sm" data-q="${on?'off':'eq'}" data-i="${i.id}" ${on?'style="background:var(--mu)"':''}>${on?'Çıkar':'Tak'}</button>`:`<button class="btn sm" data-q="buy" data-i="${i.id}">${COIN} ${i.p}</button>`;
-  return `<div class="sit ${on?'on':''}">${shPrev(tab,i)}<div class="sn">${esc(i.n)}</div>${b}</div>`}).join('')+`</div>`:`<div class="empty" style="padding:24px 0">Bu kategoride henüz eşyan yok.</div>`;
- modal(`<div class="shh"><h3>${inv?'Envanterim':'Mağaza'}</h3><button class="ghost bag ${inv?'ac':''}" id="sbag" title="Envanter">${BAG}</button></div>
- <div class="sbal">Hesap Bakiyen: <b>${COIN} ${st?st.gold:0} Altın</b></div>
- <div class="cats" style="padding:0 0 4px">${Object.keys(SHOP).map(k=>`<button class="cat ${k==tab?'on':''}" data-t="${k}">${SHOP[k].n}</button>`).join('')}</div>
- ${grid}<div class="err" id="se">${SH.err?'Mağaza şu an kullanılamıyor (sunucu kurulumu eksik olabilir).':''}</div>`);
+  const b=own?`<button class="sp-b ${on?'':'eq'}" data-q="${on?'off':'eq'}" data-i="${i.id}">${on?'Çıkar':'Tak'}</button>`:`<button class="sp-b buy" data-q="buy" data-i="${i.id}">${COIN} ${i.p}</button>`;
+  return `<div class="sp-card ${on?'on':''}"><div class="sp-pv">${shPrev(tab,i)}</div><div class="sp-n">${esc(i.n)}</div><div class="sp-s">${on?'✓ Kullanımda':own?'Sahipsin':''}</div>${b}</div>`}).join('')+`</div>`:`<div class="sp-empty">Bu kategoride henüz eşyan yok.<br>Mağazadan alınca burada görünür.</div>`;
+ const sh=$('shp');
+ sh.innerHTML=`<div class="sp-top"><button class="sp-back" id="spx" aria-label="Geri">←</button><div class="sp-t">${inv?'Envanterim':'Mağaza'}</div><button class="sp-bag ${inv?'on':''}" id="sbag" title="Envanter">${BAG}${SH.o.length?`<small>${SH.o.length}</small>`:''}</button></div>
+ <div class="sp-hero"><div><small>Hesap Bakiyen</small><b>${big} ${st?st.gold:0} Altın</b></div><span class="sp-sp">✨</span></div>
+ <div class="sp-cats">${Object.keys(SHOP).map(k=>`<button class="sp-cat ${k==tab?'on':''}" data-t="${k}">${SHOP[k].n}</button>`).join('')}</div>
+ <div class="sp-body">${grid}<div class="sp-err" id="se">${SH.err?'Mağaza şu an kullanılamıyor (sunucu kurulumu eksik olabilir).':''}</div></div>`;
+ sh.classList.remove('hide');
+ $('spx').onclick=()=>sh.classList.add('hide');
  $('sbag').onclick=()=>openShop(tab,!inv);
- $('mc').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>openShop(b.dataset.t,inv));
- $('mc').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>shopAct(b.dataset.q,b.dataset.i,tab,inv));
+ sh.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>openShop(b.dataset.t,inv));
+ sh.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>shopAct(b.dataset.q,b.dataset.i,tab,inv));
 }
 async function shopAct(q,id,tab,inv){
- const it=itemOf(id),e=$('se');e.textContent='';
+ const it=itemOf(id),e=$('se'),sc=document.querySelector('#shp .sp-body'),y=sc?sc.scrollTop:0;e.textContent='';
  try{
   if(q=='buy'){
    if((st?+st.gold:0)<it.p){e.textContent='Yetersiz bakiye.';return}
    SH=shNorm(await rpc('shop_buy',{...cred(),p_item:id}));await refreshStats();
   }else SH=shNorm(await rpc('shop_equip',{...cred(),p_slot:it.slot,p_item:q=='off'?'':id}));
-  applyEq();openShop(tab,inv);
+  applyEq();openShop(tab,inv);const n=document.querySelector('#shp .sp-body');if(n)n.scrollTop=y;
  }catch(er){e.textContent=er.message}
 }
 
