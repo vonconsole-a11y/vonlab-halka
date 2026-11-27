@@ -1019,7 +1019,7 @@ $('cf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!P
 document.addEventListener('click',e=>{const t=e.target.closest('[data-pf]');if(t){e.preventDefault();closeM();closeChat();openPF(t.dataset.pf)}});
 async function openDM(u){
  modal(`<h3>@${esc(u)}</h3><div id="dl" style="height:260px;overflow:auto;display:flex;flex-direction:column;gap:8px"></div><div class="addf" style="margin-top:10px"><input id="di" maxlength="300" placeholder="Mesaj yaz…" autocomplete="off"><button class="btn sm" id="ds">Gönder</button></div><div class="err" id="de"></div>`);
- const L=async()=>{if(!$('dl')){clearInterval(window._dm);return}try{const d=await rpc('dm_get',{...cred(),p_target:u});$('dl').innerHTML=d.length?d.map(m=>`<div class="m ${m.a.toLowerCase()==me.u.toLowerCase()?'me':''}" style="max-width:85%"><div class="b">${esc(m.body)}</div></div>`).join(''):'<div class="empty">Henüz mesaj yok.</div>';$('dl').scrollTop=1e9}catch(e){$('dl').textContent=setupMsg(e)}};
+ const L=async()=>{if(!$('dl')){clearInterval(window._dm);return}try{const d=await rpc('dm_get',{...cred(),p_target:u});$('dl').innerHTML=d.length?d.map(m=>`<div class="m ${m.a.toLowerCase()==me.u.toLowerCase()?'me':''}" style="max-width:85%"><div class="b">${esc(String(m.body).replace(IVRE,''))}</div></div>`).join(''):'<div class="empty">Henüz mesaj yok.</div>';$('dl').scrollTop=1e9}catch(e){$('dl').textContent=setupMsg(e)}};
  const S=async()=>{const b=$('di').value.trim();if(!b)return;$('de').textContent='';try{await rpc('dm_send',{...cred(),p_target:u,p_body:b});$('di').value='';L()}catch(e){$('de').textContent=e.message}};
  $('ds').onclick=S;$('di').addEventListener('keydown',e=>{if(e.key==='Enter')S()});
  L();clearInterval(window._dm);window._dm=setInterval(L,4000);
@@ -1085,15 +1085,16 @@ function openChat(u){
  const v=$('dmv');v.classList.remove('hide');
  v.innerHTML=`<div class="gph"><button class="ghost" id="cbk">←</button><button class="pa" data-pf="${escA(u)}">${ltr(u)}</button><b data-pf="${escA(u)}" style="cursor:pointer">@${esc(u)}</b></div><div class="cml" id="cml"><div class="empty">Yükleniyor…</div></div><form class="send" id="cfm"><input id="cin" maxlength="300" placeholder="Mesaj yaz…" autocomplete="off"><button class="btn">Gönder</button></form>`;
  $('cbk').onclick=closeChat;
+ $('cml').onclick=async e=>{const b=e.target.closest('[data-inv]');if(!b)return;b.disabled=true;try{const r=await rpc('ginv_resp',{...cred(),p_id:+b.dataset.inv,p_ok:true});if(r>0){closeChat();pdOpen(r)}}catch(er){b.textContent='Davetin süresi doldu';tw('Davetin süresi doldu')}};
  let first=true;
  const L=async()=>{
   if(CHU!==u||!$('cml'))return;
   try{
    const d=await rpc('dm_get',{...cred(),p_target:u})||[];
    if(CHU!==u||!$('cml'))return;
-   const sig=d.length+'|'+(d.length?d[d.length-1].body:'');if(sig===CHS)return;CHS=sig;
+   const sig=d.length+'|'+(d.length?d[d.length-1].body:'')+'|'+d.filter(x=>IVRE.test(x.body)).length;if(sig===CHS)return;CHS=sig;
    const box=$('cml'),near=first||box.scrollHeight-box.scrollTop-box.clientHeight<90;
-   box.innerHTML=d.length?d.map(m=>`<div class="m ${isMe(m.a)?'me':''}"><div class="b">${esc(m.body)}</div>${m.created_at?`<div class="tm">${agoS(m.created_at)}</div>`:''}</div>`).join(''):'<div class="empty">Henüz mesaj yok. İlk mesajı sen yaz 👋</div>';
+   box.innerHTML=d.length?d.map(m=>`<div class="m ${isMe(m.a)?'me':''}"><div class="b">${dmBodyHtml(m)}</div>${m.created_at?`<div class="tm">${agoS(m.created_at)}</div>`:''}</div>`).join(''):'<div class="empty">Henüz mesaj yok. İlk mesajı sen yaz 👋</div>';
    if(near)box.scrollTop=box.scrollHeight;first=false;
   }catch(e){const box=$('cml');if(box&&first)box.innerHTML='<div class="empty">'+esc(setupMsg(e))+'</div>'}
  };
@@ -1436,13 +1437,29 @@ window.addEventListener('resize',()=>{if(U)uFit()});
 document.querySelectorAll('.gc').forEach(b=>b.onclick=()=>{if(b.dataset.g=='domino')openDomino();else if(b.dataset.g=='uno')openUno()});
 
 /* Oyunlar: arkadaşlarını davet et (Aşama 1: buton + arkadaş listesi) */
+
+/* davet mesajları: her seferinde farklı */
+const IVM={
+ uno:['🃏 {a} kendine Unoda rakip arıyor ve seni davet ediyor. Hemen katıl!','🔥 Uno masası kuruldu! {a} seni bekliyor, kartlar hazır. Gel de kapışalım!','😎 {a}: "Unoda beni yenebileceğini sanmıyorum." Cesaretin varsa katıl!','🎴 {a} Uno oynamak istiyor ve aklına ilk sen geldin. Masaya oturmak için tıkla!','⚡ {a} sana Unoda meydan okuyor! +4 yemeden gel bakalım.','🌈 Renkler hazır, deste karıştırıldı. {a} seni Unoya çağırıyor, kaçırma!','🏆 {a} Unoda şampiyonluk peşinde ve rakip arıyor. Sen de var mısın?','😏 {a} "UNO!" demeye hazırlanıyor ama önce bir rakip lazım. Hadi katıl!'],
+ domino:['🁢 {a} kendine Dominoda rakip arıyor ve seni davet ediyor. Hemen katıl!','🎲 Domino masası hazır! {a} seni bekliyor, taşlar dağıtılmayı bekliyor.','😎 {a}: "Dominoda kimse beni geçemez." Sen geçebilir misin? Katıl da görelim!','🧩 {a} bir el Domino oynamak istiyor ve ilk sana yazdı. Masaya gel!','⚡ {a} sana Dominoda meydan okuyor! Çift altıyı kim atacak, katıl öğren.','🔥 Taşlar karıştırıldı, sıra sende. {a} seni Dominoya çağırıyor!','🏆 {a} Dominoda şampiyon olmak istiyor ve rakip arıyor. Var mısın?','😏 {a} el hazır ama rakip yok. Domino için hemen katıl!']
+};
+let IVLAST={};
+function ivMsg(g){
+ const a=IVM[g];let k;do{k=Math.floor(Math.random()*a.length)}while(a.length>1&&k===IVLAST[g]);IVLAST[g]=k;
+ return a[k].replace('{a}',me.u);
+}
+const IVRE=/\s*⟦d:(\d+):(domino|uno)⟧\s*$/;
+function dmBodyHtml(m){
+ const x=IVRE.exec(m.body),t=esc(String(m.body).replace(IVRE,''));
+ return x&&!isMe(m.a)?t+`<div style="margin-top:8px"><button class="btn sm" data-inv="${x[1]}">${x[2]=='uno'?'🃏 Unoya katıl':'🎲 Dominoya katıl'}</button></div>`:t;
+}
 const IVG={domino:'Domino',uno:'Uno'};
 let IVGAME='domino';
 async function openInvite(){
  const gp=$('gp'),inG=!gp.classList.contains('hide'),t=inG&&gp.querySelector('.gph b');
- IVGAME=t&&t.textContent=='Uno'?'uno':'domino';
- modal('<h3>Arkadaşlarını davet et</h3><div class="mg" id="ivg" style="margin-bottom:10px"></div><div class="err" id="ive"></div><div id="ivl" class="empty">Yükleniyor…</div><p class="rw" style="margin-top:10px">Davet 2 dakika geçerlidir. Birlikte oynama bir sonraki aşamada eklenecek.</p>');
- const gb=()=>{$('ivg').innerHTML=Object.keys(IVG).map(k=>`<button class="mb ${k==IVGAME?'paid':''}" data-k="${k}"><b>${IVG[k]}</b></button>`).join('');
+ IVGAME=t&&t.textContent.indexOf('Uno')==0?'uno':'domino';
+ modal('<h3>Arkadaşlarını davet et</h3><div class="mg" id="ivg" style="margin-bottom:10px"></div><div class="err" id="ive"></div><div id="ivl" class="empty">Yükleniyor…</div><p class="rw" style="margin-top:10px">Çevrimdışı arkadaşlarına da gönderebilirsin; davet mesajı Mesajlar bölümüne düşer. Davet 10 dakika geçerlidir.</p>');
+ const gb=()=>{$('ivg').innerHTML=Object.keys(IVG).map(k=>`<button class="mb ${k==IVGAME?'paid':''}" data-k="${k}" ><b>${IVG[k]}</b></button>`).join('');
   $('ivg').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{IVGAME=b.dataset.k;gb()})};gb();
  try{
   const l=(await rpc('halka_friends',cred())||[]).slice().sort((x,y)=>(!!y.online-!!x.online)||x.username.localeCompare(y.username,'tr'));
@@ -1450,7 +1467,10 @@ async function openInvite(){
   box.innerHTML=l.length?l.map((f,i)=>`<div class="row"><div class="fr"><i class="dot ${f.online?'on':''}"></i><div>${esc(f.username)}<br><small>${seenTxt(f)}</small></div></div><button class="btn sm" data-i="${i}">Davet et</button></div>`).join(''):'<div class="empty" style="padding:20px 0">Henüz arkadaşın yok. Keşfet veya Sıralama bölümünden arkadaş ekleyebilirsin.</div>';
   box.querySelectorAll('[data-i]').forEach(b=>b.onclick=async()=>{
    b.disabled=true;$('ive').textContent='';
-   try{await rpc('ginv_send',{...cred(),p_to:l[+b.dataset.i].username,p_game:IVGAME});b.textContent='Gönderildi ✓';tw(IVG[IVGAME]+' daveti gönderildi')}
+   try{
+    const to=l[+b.dataset.i].username,id=await rpc('ginv_send',{...cred(),p_to:to,p_game:IVGAME});
+    try{await rpc('dm_send',{...cred(),p_target:to,p_body:ivMsg(IVGAME)+' ⟦d:'+id+':'+IVGAME+'⟧'})}catch(e2){}
+    b.textContent='Gönderildi ✓';tw(IVG[IVGAME]+' daveti gönderildi')}
    catch(e){b.disabled=false;const m=$('ive');if(m)m.textContent=/Could not find|schema cache|does not exist/i.test(e.message)?'Bu özellik için Supabase kurulumu (halka_davet.sql) gerekli.':e.message}});
  }catch(e){const box=$('ivl');if(box){box.className='empty';box.textContent=setupMsg(e)}}
 }
@@ -1462,15 +1482,215 @@ async function pollInv(){
  if(!me||me.admin||document.hidden)return;
  try{
   const d=await rpc('ginv_inbox',cred());
-  (d.sent||[]).forEach(s=>{if(s.status!='pending'&&!IVNOTE.has(s.id)){IVNOTE.add(s.id);tw(s.status=='accepted'?s.to_u+' '+IVG[s.game]+' davetini kabul etti 🎉':s.to_u+' daveti reddetti')}});
+  (d.sent||[]).forEach(s=>{if(s.status!='pending'&&!IVNOTE.has(s.id)){IVNOTE.add(s.id);if(s.status=='accepted'&&s.match_id){tw(s.to_u+' davetini kabul etti 🎉');pdOpen(s.match_id)}else tw(s.status=='accepted'?s.to_u+' davetini kabul etti':s.to_u+' daveti reddetti')}});
   const inc=(d.incoming||[]).find(x=>!IVSHOWN.has(x.id));
   if(!inc)return;
   if(!$('modal').classList.contains('hide')){tw(inc.from_u+' seni '+IVG[inc.game]+' oynamaya davet ediyor');return}
   IVSHOWN.add(inc.id);
   modal(`<h3>🎲 Oyun daveti</h3><p style="margin-bottom:14px"><b>${esc(inc.from_u)}</b> seni <b>${IVG[inc.game]||esc(inc.game)}</b> oynamaya davet ediyor.</p><div style="display:flex;gap:8px"><button class="btn" id="ivy">Kabul et</button><button class="ghost" id="ivn" style="flex:1">Reddet</button></div>`);
-  const ans=async ok=>{try{await rpc('ginv_resp',{...cred(),p_id:inc.id,p_ok:ok});closeM();tw(ok?'Davet kabul edildi. Birlikte oynama yakında!':'Davet reddedildi')}catch(e){closeM();tw('Davet artık geçerli değil')}};
+  const ans=async ok=>{try{const r=await rpc('ginv_resp',{...cred(),p_id:inc.id,p_ok:ok});closeM();if(ok&&r>0)pdOpen(r);else tw(ok?'Davet kabul edildi':'Davet reddedildi')}catch(e){closeM();tw('Davet artık geçerli değil')}};
   $('ivy').onclick=()=>ans(true);$('ivn').onclick=()=>ans(false);
  }catch(e){}
+}
+
+/* ===== Domino: iki gerçek oyuncu (arkadaş daveti) ===== */
+let PD=null;
+function pdStop(){if(PD){clearInterval(PD.iv);clearTimeout(PD.at)}PD=null}
+async function pdOpen(id){
+ if(PD&&PD.id==id)return;
+ pdStop();if(U){clearInterval(U.iv);U=null}G=null;
+ closeM();$('gp').classList.remove('hide');
+ $('gp').innerHTML='<div class="gph"><button class="ghost" id="gb">←</button><b>Domino · arkadaşınla</b></div><div class="gpb"><div class="empty" id="pde" style="padding:60px 20px">Oyun yükleniyor…</div></div>';
+ $('gb').onclick=()=>{pdStop();dmClose()};
+ try{
+  const m=await rpc('gm_get',{...cred(),p_id:id});
+  PD={id:id,game:m.game,mi:m.p1.toLowerCase()==me.u.toLowerCase()?0:1,names:[m.p1,m.p2],S:null,ver:-1,busy:false,sel:null,at:0,dealing:false};
+  pdApply(m);PD.iv=setInterval(pdSync,1500);
+ }catch(e){const x=$('pde');if(x)x.textContent=setupMsg(e)}
+}
+async function pdSync(){
+ if(!PD||PD.busy)return;
+ if($('gp').classList.contains('hide')){pdStop();return}
+ const id=PD.id;
+ try{const m=await rpc('gm_get',{...cred(),p_id:id});if(PD&&PD.id==id&&!PD.busy)pdApply(m)}catch(e){}
+}
+function pdApply(m){
+ if(m.ver<=PD.ver)return;
+ const old=PD.S;PD.ver=m.ver;PD.sel=null;
+ if(m.state==null){
+  PD.S=null;
+  if(PD.mi==0&&!PD.dealing){PD.dealing=true;pdDeal()}
+  pdRender();return;
+ }
+ PD.S=m.state;
+ if(old&&m.state.chain&&old.chain&&m.state.chain.length!=old.chain.length)SND.place();
+ if(old&&m.state.disc&&old.disc&&m.state.disc.length!=old.disc.length)SND.ucard();
+ if(old&&m.state.over&&!old.over)SND[m.state.winner==PD.mi?'win':m.state.winner==-1?'tie':'lose']();
+ pdRender();
+}
+function pdDeal(){
+ if(PD.game=='uno'){puDeal();return}
+ const d=DM.deal(2),s=DM.start(d.hands),t=d.hands[s.p].splice(s.i,1)[0],nm=PD.names;
+ pdPush({chain:DM.place([],t),hands:d.hands,yard:d.yard,turn:(s.p+1)%2,passes:0,over:false,winner:null,n:0,msg:nm[s.p]+' en büyük taşla başladı.'});
+}
+async function pdPush(S2){
+ const d=PD;if(!d)return;
+ d.busy=true;d.S=S2;pdRender();let ok=false;
+ try{ok=await rpc('gm_set',{...cred(),p_id:d.id,p_ver:d.ver,p_state:S2})}catch(e){tw(setupMsg(e))}
+ d.busy=false;
+ if(PD!==d)return;
+ if(ok)d.ver++;else{d.ver=-1;pdSync()}
+}
+function pdClone(){return JSON.parse(JSON.stringify(PD.S))}
+function pdCan(S,p){return S.hands[p].some(t=>{const f=DM.fits(t,S.chain);return f.l||f.r})}
+function pdPick(i){
+ const D=PD,S=D.S;if(!S||S.over||S.turn!=D.mi||D.busy)return;
+ const t=S.hands[D.mi][i];if(!t)return;
+ const f=DM.fits(t,S.chain);if(!f.l&&!f.r)return;
+ if(f.l&&f.r&&S.chain[0][0]!=S.chain[S.chain.length-1][1]){D.sel=i;pdRender();return}
+ pdPlay(i,f.r?'r':'l');
+}
+function pdPlay(i,side){
+ const D=PD,S=D.S;if(!S||S.over||S.turn!=D.mi||D.busy||i===null)return;
+ const S2=pdClone(),t=S2.hands[D.mi][i],f=DM.fits(t,S2.chain);
+ if(!t||(side=='l'?!f.l:!f.r))return;
+ S2.hands[D.mi].splice(i,1);S2.chain=DM.place(S2.chain,t,side);S2.n++;S2.passes=0;D.sel=null;SND.place();
+ if(!S2.hands[D.mi].length){S2.over=true;S2.winner=D.mi;S2.msg=D.names[D.mi]+' tüm taşlarını bitirdi.';SND.win()}
+ else{S2.turn=1-D.mi;S2.msg=D.names[D.mi]+' taş oynadı.'}
+ pdPush(S2);
+}
+function pdDraw(){
+ const D=PD,S=D.S;if(!S||S.over||S.turn!=D.mi||D.busy||!S.yard.length)return;
+ const S2=pdClone();S2.hands[D.mi].push(S2.yard.pop());S2.n++;S2.msg=D.names[D.mi]+' taş çekti.';SND.flick();pdPush(S2);
+}
+function pdPass(){
+ const D=PD,S=D.S;if(!S||S.over||S.turn!=D.mi||D.busy)return;
+ const S2=pdClone();S2.n++;S2.passes++;SND.pass();
+ if(S2.passes>=2){
+  const sm=S2.hands.map(h=>h.reduce((a,t)=>a+t[0]+t[1],0));
+  S2.over=true;S2.winner=sm[0]==sm[1]?-1:sm[0]<sm[1]?0:1;
+  S2.msg='Oyun kilitlendi. Taş toplamları: '+D.names[0]+' '+sm[0]+' · '+D.names[1]+' '+sm[1]+'.';
+ }else{S2.turn=1-D.mi;S2.msg=D.names[D.mi]+' pas geçti.'}
+ pdPush(S2);
+}
+async function pdLeave(){
+ const D=PD;
+ if(D&&D.S&&!D.S.over){
+  if(!confirm('Oyundan çıkarsan rakibin kazanır. Çıkılsın mı?'))return;
+  const S2=pdClone();S2.over=true;S2.winner=1-D.mi;S2.n++;S2.msg=D.names[D.mi]+' oyundan çıktı.';
+  await pdPush(S2);
+ }
+ pdStop();dmClose();
+}
+function pdRender(){if(PD&&PD.S&&PD.game=='uno')puRender();else pdRenderD()}
+function pdRenderD(){
+ const D=PD;if(!D)return;
+ const S=D.S,mi=D.mi,oi=1-mi,nm=D.names;
+ if(!S){
+  $('gp').innerHTML='<div class="gph"><button class="ghost" id="gb">←</button><b>Domino · arkadaşınla</b></div><div class="gpb"><div class="empty" style="padding:60px 20px">'+(mi==0?'Taşlar dağıtılıyor…':'Rakip oyunu hazırlıyor…')+'</div></div>';
+  $('gb').onclick=pdLeave;return;
+ }
+ const my=S.turn==mi&&!S.over,hand=S.hands[mi],can=my&&pdCan(S,mi),has=S.chain.length>0;
+ const L=has?S.chain[0][0]:'–',R=has?S.chain[S.chain.length-1][1]:'–';
+ const opp=`<div class="op ${S.turn==oi&&!S.over?'on':''}"><span class="oa">${esc(nm[oi][0].toUpperCase())}</span><div><b>${esc(nm[oi])}</b><small>${S.hands[oi].length} taş</small></div></div>`;
+ const board=S.chain.map(t=>dmTile(t,t[0]==t[1]?'v':'')).join('');
+ const tiles=hand.map((t,i)=>{const f=DM.fits(t,S.chain),ok=my&&(f.l||f.r);return dmTile(t,'v big '+(my?(ok?'ok':'no'):'')+(D.sel===i?' sel':''),`data-i="${i}"`)}).join('');
+ let status=esc(S.msg||'');
+ if(!S.over){if(my&&can)status+=' Sıra sende.';else if(my&&S.yard.length)status+=' Oynayacak taşın yok, taş çek.';else if(!my)status+=' Sıra '+esc(nm[oi])+' oyuncusunda.'}
+ let ctl='';
+ if(my&&!can&&S.yard.length)ctl=`<button class="btn" id="gd">Taş çek (${S.yard.length})</button>`;
+ if(my&&D.sel!==null)ctl=`<div class="sd"><button class="btn" id="gl">← Sol uç (${L})</button><button class="btn" id="gr">Sağ uç (${R}) →</button><button class="ghost" id="gx">Vazgeç</button></div>`;
+ let res='';
+ if(S.over){const ti=S.winner==mi?'Kazandın!':S.winner==-1?'Berabere':'Kaybettin';
+  res=`<div class="ov" style="position:absolute"><div class="card res" style="text-align:center"><h3>${ti}</h3><p class="sub" style="margin-bottom:16px">${esc(S.msg)}</p><button class="btn" id="pdx">Kapat</button></div></div>`}
+ $('gp').innerHTML=`<div class="gph"><button class="ghost" id="gb">←</button><b>Domino · arkadaşınla</b>${sndBtn()}<span class="gold">${COIN}<b id="gg">${st?st.gold:0}</b></span></div>
+ <div class="gpb"><div class="ops">${opp}</div><div class="ends">${has?`Sol uç <b>${L}</b> · Sağ uç <b>${R}</b>`:'&nbsp;'} · Kalan taş <b>${S.yard.length}</b></div>
+ <div class="board">${board}</div><div class="stt">${status}</div>${ctl}<div class="hand">${tiles}</div></div>${res}`;
+ $('gb').onclick=pdLeave;sndBind();
+ $('gp').querySelectorAll('.big.ok').forEach(el=>el.onclick=()=>{SND.tick();pdPick(+el.dataset.i)});
+ $('gp').querySelectorAll('.big.no').forEach(el=>el.onclick=()=>SND.nope());
+ if($('gd'))$('gd').onclick=pdDraw;
+ if($('gl'))$('gl').onclick=()=>pdPlay(D.sel,'l');
+ if($('gr'))$('gr').onclick=()=>pdPlay(D.sel,'r');
+ if($('gx'))$('gx').onclick=()=>{D.sel=null;pdRender()};
+ if($('pdx'))$('pdx').onclick=()=>{pdStop();dmClose()};
+ const bd=$('gp').querySelector('.board');if(bd)bd.scrollTop=bd.scrollHeight;
+ clearTimeout(D.at);
+ if(my&&!can&&!S.yard.length){const n=S.n;D.at=setTimeout(()=>{if(PD===D&&D.S&&D.S.n==n&&!D.busy)pdPass()},1100)}
+}
+
+/* ===== Uno: iki gerçek oyuncu ===== */
+const puCan=(S,c)=>c.c=='w'||c.c==S.col||(S.top.c!='w'&&c.v==S.top.v);
+const puAny=(S,p)=>S.hands[p].some(c=>puCan(S,c));
+function puTake(S,p,k){let g=0;for(let i=0;i<k;i++){if(!S.deck.length&&S.disc.length>1){const t=S.disc.pop();S.deck=uShuf(S.disc);S.disc=[t]}if(!S.deck.length)break;S.hands[p].push(S.deck.pop());g++}return g}
+function puDeal(){
+ const deck=uDeck(),hands=[deck.splice(-7),deck.splice(-7)];
+ let k=deck.length-1;while(deck[k].c=='w')k--;
+ const top=deck.splice(k,1)[0];top.rot=(Math.random()*30-15)|0;
+ pdPush({deck:deck,disc:[top],top:top,col:top.c,hands:hands,turn:0,drew:false,over:false,winner:null,n:0,msg:'Oyun başladı!'});
+}
+function puPick(i){
+ const D=PD,S=D.S;if(!S||S.over||S.turn!=D.mi||D.busy)return;
+ const c=S.hands[D.mi][i];if(!c||!puCan(S,c))return;
+ SND.tick();
+ if(c.c=='w'){D.pick=i;puRender();return}
+ puPlay(i);
+}
+function puPlay(i,col){
+ const D=PD,S=D.S;if(!S||S.over||S.turn!=D.mi||D.busy)return;
+ const mi=D.mi,oi=1-mi,nm=D.names,S2=pdClone(),c=S2.hands[mi].splice(i,1)[0];
+ c.rot=(Math.random()*34-17)|0;S2.disc.push(c);S2.top=c;S2.col=c.c=='w'?col:c.c;S2.drew=false;D.pick=null;S2.n++;
+ let again=false,msg=nm[mi]+' kart oynadı.';
+ if(c.v=='s'||c.v=='r'){again=true;msg+=' '+nm[oi]+' atlandı.'}
+ else if(c.v=='d'){puTake(S2,oi,2);again=true;msg+=' '+nm[oi]+' 2 kart çekti.'}
+ else if(c.v=='f'){puTake(S2,oi,4);again=true;msg+=' '+nm[oi]+' 4 kart çekti. Renk: '+UCN[S2.col]+'.'}
+ else if(c.v=='w')msg+=' Renk: '+UCN[S2.col]+'.';
+ SND.ucard();
+ if(!S2.hands[mi].length){S2.over=true;S2.winner=mi;S2.msg=nm[mi]+' tüm kartlarını bitirdi.';SND.win()}
+ else{if(S2.hands[mi].length==1){msg+=' UNO!';[660,880,1100].forEach((f,j)=>SND.blip(f,f,.14,.14,'triangle',j*.09))}S2.msg=msg;S2.turn=again?mi:oi}
+ pdPush(S2);
+}
+function puDraw(){
+ const D=PD,S=D.S;if(!S||S.over||S.turn!=D.mi||D.busy||S.drew)return;
+ if(puAny(S,D.mi)){SND.nope();return}
+ const S2=pdClone(),nm=D.names;S2.n++;
+ if(!puTake(S2,D.mi,1)){S2.turn=1-D.mi;S2.msg=nm[D.mi]+' pas geçti.';pdPush(S2);return}
+ SND.ucard();
+ const c=S2.hands[D.mi][S2.hands[D.mi].length-1];
+ if(puCan(S2,c)){S2.drew=true;S2.msg=nm[D.mi]+' kart çekti.'}
+ else{S2.turn=1-D.mi;S2.drew=false;S2.msg=nm[D.mi]+' kart çekti, oynanamadı.'}
+ pdPush(S2);
+}
+function puPass(){
+ const D=PD,S=D.S;if(!S||S.over||S.turn!=D.mi||D.busy)return;
+ const S2=pdClone();S2.n++;S2.turn=1-D.mi;S2.drew=false;S2.msg=D.names[D.mi]+' pas geçti.';SND.pass();pdPush(S2);
+}
+function puRender(){
+ const D=PD;if(!D)return;
+ const S=D.S,mi=D.mi,oi=1-mi,nm=D.names,my=S.turn==mi&&!S.over,any=my&&puAny(S,mi),hand=S.hands[mi],c0=S.hands[oi].length;
+ const opp=`<div class="op ${S.turn==oi&&!S.over?'on':''}"><span class="oa">${esc(nm[oi][0].toUpperCase())}</span><div><b>${esc(nm[oi])}</b><small>${c0} kart</small><div class="mb2">${Array.from({length:Math.min(c0,9)},()=>'<i></i>').join('')}</div></div></div>`;
+ const dp=S.disc.slice(-3).map(c=>uCard(c,'',`style="--w:70px;position:absolute;left:0;top:0;--rot:${c.rot||0}deg;transform:rotate(${c.rot||0}deg)"`)).join('');
+ const mid=`<div class="utab" style="--tc:${UCS[S.col]}"><div class="upile ${my&&!any&&!S.drew?'hint':''}" id="ud"><div class="dp">${uBack('','style="position:absolute;left:0;top:0;--w:70px"')}</div><small>Deste · ${S.deck.length}</small></div><div class="upile"><div class="dp">${dp}${S.top.c=='w'?`<i class="wcd" style="background:${UCS[S.col]}"></i>`:''}</div><small>${UCN[S.col]}</small></div></div>`;
+ const hh=hand.map((c,i)=>uCard(c,my?(puCan(S,c)?'ok':'no'):'',`data-i="${i}"`)).join('');
+ let status=esc(S.msg||'');
+ if(!S.over){if(my&&D.pick!=null)status='Bir renk seç.';else if(my&&S.drew)status+=' Çektiğin kartı oynayabilir ya da pas geçebilirsin.';else if(my&&any)status+=' Sıra sende.';else if(my)status+=' Oynayacak kartın yok, desteden çek.';else status+=' Sıra '+esc(nm[oi])+' oyuncusunda.'}
+ let ctl='';
+ if(my&&D.pick!=null)ctl=`<div class="sd">${['r','y','g','b'].map(c=>`<button class="btn" data-col="${c}" style="background:${UCS[c]}">${UCN[c]}</button>`).join('')}</div>`;
+ else if(my&&S.drew)ctl='<button class="btn" id="up">Pas geç</button>';
+ let res='';
+ if(S.over){const ti=S.winner==mi?'Kazandın!':S.winner==-1?'Berabere':'Kaybettin';
+  res=`<div class="ov" style="position:absolute"><div class="card res" style="text-align:center"><h3>${ti}</h3><p class="sub" style="margin-bottom:16px">${esc(S.msg)}</p><button class="btn" id="pdx">Kapat</button></div></div>`}
+ $('gp').innerHTML=`<div class="gph"><button class="ghost" id="gb">←</button><b>Uno · arkadaşınla</b>${sndBtn()}<span class="gold">${COIN}<b id="gg">${st?st.gold:0}</b></span></div>
+ <div class="gpb rel"><div class="ops">${opp}</div><div class="uw">${mid}</div><div class="stt">${status}</div>${ctl}<div class="seat ${my?'on':''}"><i class="cb"></i><i class="cs"></i><i class="cl l"></i><i class="cl r"></i><div class="uh">${hh}</div><span class="mt">Sen · ${hand.length} kart</span></div></div>${res}`;
+ $('gb').onclick=pdLeave;sndBind();uFit();
+ const ud=$('ud');if(ud)ud.onclick=puDraw;
+ $('gp').querySelectorAll('.uh .uc.ok').forEach(el=>el.onclick=()=>puPick(+el.dataset.i));
+ $('gp').querySelectorAll('.uh .uc.no').forEach(el=>el.onclick=()=>SND.nope());
+ $('gp').querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{const i=D.pick;D.pick=null;puPlay(i,b.dataset.col)});
+ if($('up'))$('up').onclick=puPass;
+ if($('pdx'))$('pdx').onclick=()=>{pdStop();dmClose()};
+ clearTimeout(D.at);
+ if(my&&!any&&!S.drew&&!S.deck.length&&S.disc.length<2){const n=S.n;D.at=setTimeout(()=>{if(PD===D&&D.S&&D.S.n==n&&!D.busy)puPass()},1100)}
 }
 clearInterval(window._ivi);window._ivi=setInterval(pollInv,5000);
 </script>
