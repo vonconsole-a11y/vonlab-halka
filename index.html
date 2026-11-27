@@ -451,7 +451,7 @@ section .send .btn{width:44px;height:44px;padding:0;border-radius:50%;font-size:
 <script>
 const URL_='https://hsnndcpkhccpnxzqbgzq.supabase.co';
 const KEY='sb_publishable_b8JMkCh9PAZrEQ4PgLl0gA_OMYwsKjV';
-const ADMIN={u:'Sophix',p:'1029384756al.'};
+const ADMIN={u:'Sophix'}; /* şifre artık dosyada yok; sunucu doğrular */
 const $=id=>document.getElementById(id);
 const esc=s=>{const d=document.createElement('div');d.textContent=s??'';return d.innerHTML};
 let me=null,room=null,mode='login',tm=null,tr=null,lastSig='';
@@ -494,7 +494,7 @@ $('go').onclick=async()=>{
    try{localStorage.setItem('halka_regs',String(n+1))}catch(e){}
   }
   if(u===ADMIN.u){
-   if(p!==ADMIN.p)throw new Error('Kullanıcı adı veya şifre hatalı.');
+   try{await rpc('admin_list_users',{p_admin:p})}catch(e){throw new Error('Kullanıcı adı veya şifre hatalı.')}
    me={u:ADMIN.u,p,admin:true};
   }else{
    const ok=await rpc('login_user',{p_username:u,p_password:p});
@@ -507,13 +507,13 @@ $('go').onclick=async()=>{
  $('go').disabled=false;
 };
 ['u','p'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()}));
-$('out').onclick=async()=>{if(me&&!me.admin)try{await Promise.race([rpc('ro_off',cred()),new Promise(r=>setTimeout(r,900))])}catch(e){}try{localStorage.removeItem('halka')}catch(e){}location.reload()};
+$('out').onclick=async()=>{if(room&&me&&String(room.owner).toLowerCase()==me.u.toLowerCase()){try{await Promise.race([delRoom(room),new Promise(r=>setTimeout(r,1200))])}catch(e){}}if(me&&!me.admin)try{await Promise.race([rpc('ro_off',cred()),new Promise(r=>setTimeout(r,900))])}catch(e){}try{localStorage.removeItem('halka')}catch(e){}location.reload()};
 
 function start(){
  $('auth').classList.add('hide');$('app').classList.remove('hide');
  $('who').textContent=me.u+(me.admin?' · admin':'');
  $('adm').classList.toggle('hide',!me.admin);
- loadRooms();clearInterval(tr);tr=setInterval(loadRooms,10000);initStats();
+ loadRooms().then(cleanMine);clearInterval(tr);tr=setInterval(loadRooms,10000);initStats();
  setTimeout(pollReq,0);clearInterval(window._rqi);window._rqi=setInterval(()=>{if(!document.hidden)pollReq()},20000);
 }
 try{const s=JSON.parse(localStorage.getItem('halka')||'null');if(s&&s.u){me=s;start()}}catch(e){}
@@ -545,6 +545,7 @@ async function loadRooms(){
  try{
   const since=encodeURIComponent(new Date(Date.now()-ACT.last).toISOString());
   let srv=true;
+  await rpc('cleanup_stale_rooms',{}).catch(()=>{});
   const [rs,ms]=await Promise.all([rpc('ro_list',{p_username:me.u}).catch(()=>{srv=false;return api('rooms?select=*&order=created_at.desc')}),api('messages?select=room_id,username,created_at&created_at=gte.'+since+'&order=created_at.desc&limit=1000').catch(()=>null)]);
   if(ms){RA={};ms.forEach(m=>{const a=RA[m.room_id]||(RA[m.room_id]={last:0,u:new Set()}),t=Date.parse(m.created_at);if(t>a.last)a.last=t;if(Date.now()-t<=ACT.users)a.u.add(String(m.username).toLowerCase())})}else RA=null;
   RSRV=srv;RD=rs;drawRooms();
@@ -586,7 +587,9 @@ $('seats').onclick=async e=>{
  const el=e.target.closest('[data-seat]');if(!el||!room)return;
  if(el.dataset.mine)return; /* kendi koltuğuna dokunma: profil açılır, kalkmak için basılı tut */
  const k=+el.dataset.seat;
- if(k==0&&String(room.owner).toLowerCase()!=me.u.toLowerCase()){tw('Bu koltuk oda sahibine ayrılmış 👑');return}
+ const isOwn=String(room.owner).toLowerCase()==me.u.toLowerCase();
+ if(isOwn&&k!=0){tw('Oda sahibi başka koltuğa geçemez 👑 Sen sadece sol üst koltukta oturabilirsin');return}
+ if(!isOwn&&k==0){tw('Bu koltuk oda sahibine ayrılmış 👑');return}
  try{
   await rpc('rs_sit',{...cred(),p_room:String(room.id),p_seat:k});tw('Koltuğa oturdun 🪑 · Kalkmak için koltuğuna basılı tut');
   await rsPoll();
@@ -614,7 +617,7 @@ function openRoom(r){
  $('sf').classList.remove('hide');
  $('dr').classList.toggle('hide',!me.admin);
  $('app').classList.add('inroom');$('lv').classList.remove('hide');$('rmini').classList.add('hide');
- loadRooms();loadMsgs(true);ownerSit(r);
+ loadRooms();loadMsgs(true);ownerSit(r);ownerBeat();
  clearInterval(tm);tm=setInterval(()=>loadMsgs(false),3000);
 }
 function isMob(){return matchMedia('(max-width:720px)').matches}
@@ -628,18 +631,38 @@ function restoreRoom(){
 }
 function leaveRoom(){
  clearInterval(RSI);clearInterval(tm);
- if(room&&me&&!me.admin)rpc('rs_leave',{...cred(),p_room:String(room.id)}).catch(()=>{});
+ const r0=room,own0=r0&&me&&String(r0.owner).toLowerCase()==me.u.toLowerCase();
+ if(r0&&me&&!me.admin)rpc('rs_leave',{...cred(),p_room:String(r0.id)}).catch(()=>{});
+ if(own0)delRoom(r0).then(()=>{tw('Odan silindi');if(!room)loadRooms()}).catch(()=>{});
  ['seats','rcnt','lv','sf','dr','rmini'].forEach(i=>$(i).classList.add('hide'));
  $('app').classList.remove('inroom');
  $('rn').textContent='Bir oda seç';$('rd').textContent='';
  $('msgs').innerHTML='<div class="empty">Sohbete başlamak için soldan bir oda seç.</div>';
  room=null;lastSig='';loadRooms();
 }
+async function delRoom(r){
+ await rpc('owner_delete_room',{...cred(),p_room:String(r.id)});
+}
+/* oda sahibi hayatta mı? sahibi odadayken 10 sn'de bir sunucuya haber verir; haber kesilirse sunucu odayı siler */
+function ownerBeat(){
+ if(!room||!me||me.admin||String(room.owner).toLowerCase()!=me.u.toLowerCase())return;
+ rpc('room_owner_ping',{...cred(),p_room:String(room.id)}).catch(()=>{});
+}
+clearInterval(window._ob);window._ob=setInterval(ownerBeat,10000);
+function cleanMine(){
+ if(!me||me.admin||room)return;
+ (RD||[]).filter(x=>String(x.owner).toLowerCase()==me.u.toLowerCase()).forEach(x=>delRoom(x).then(()=>loadRooms()).catch(()=>{}));
+}
+window.addEventListener('pagehide',()=>{
+ if(!room||!me||String(room.owner).toLowerCase()!=me.u.toLowerCase())return;
+ const h={apikey:KEY,'Content-Type':'application/json'},go=(n,b)=>{try{fetch(URL_+'/rest/v1/rpc/'+n,{method:'POST',keepalive:true,headers:h,body:JSON.stringify(b)}).catch(()=>{})}catch(e){}};
+ go('owner_delete_room',{...cred(),p_room:String(room.id)});
+});
 async function ownerSit(r){
  if(!me||String(r.owner).toLowerCase()!=me.u.toLowerCase())return;
  try{await rpc('rs_ping',{...cred(),p_room:String(r.id)});await rpc('rs_sit',{...cred(),p_room:String(r.id),p_seat:0});if(room===r)await rsPoll()}catch(e){}
 }
-$('bk').onclick=minimizeRoom;$('lv').onclick=leaveRoom;$('rmini').onclick=restoreRoom;
+$('bk').onclick=minimizeRoom;$('lv').onclick=()=>{if(room&&me&&String(room.owner).toLowerCase()==me.u.toLowerCase()&&!confirm('Odadan çıkarsan odan tamamen silinecek. Emin misin?'))return;leaveRoom()};$('rmini').onclick=restoreRoom;
 
 async function loadMsgs(force){
  if(!room)return;
@@ -685,17 +708,42 @@ $('nr').onclick=()=>{
  };
 };
 
-$('adm').onclick=async()=>{
- modal('<h3>Kullanıcılar</h3><div id="ul" class="empty">Yükleniyor…</div>');
- const draw=async()=>{
-  try{
-   const d=await rpc('admin_list_users',{p_admin:me.p});
-   $('ul').className='';
-   $('ul').innerHTML=d.length?d.map(u=>`<div class="row"><div>${esc(u.username)}<br><small>${new Date(u.created_at).toLocaleDateString('tr-TR')}</small></div><button class="dl" data-u="${u.id}">Sil</button></div>`).join(''):'<div class="empty">Kullanıcı yok.</div>';
-   $('ul').querySelectorAll('.dl').forEach(b=>b.onclick=async()=>{if(confirm('Kullanıcı silinsin mi?')){await rpc('admin_delete_user',{p_admin:me.p,p_id:b.dataset.u});draw()}});
-  }catch(e){$('ul').textContent=e.message}
+$('adm').onclick=()=>{
+ let tab='u',US=[];
+ const load=async()=>{US=await rpc('admin_list_users',{p_admin:me.p})||[]};
+ const shell=()=>{
+  modal(`<h3>Yönetim</h3><div class="cats" style="padding:0 0 10px"><button class="cat ${tab=='u'?'on':''}" data-t="u">Kullanıcılar</button><button class="cat ${tab=='g'?'on':''}" data-t="g">Altın Ver</button></div><div id="ap" class="empty">Yükleniyor…</div>`);
+  $('mc').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;shell();draw()});
  };
- draw();
+ const drawUsers=()=>{
+  const ap=$('ap');ap.className='';
+  ap.innerHTML=US.length?US.map(u=>`<div class="row"><div>${esc(u.username)}<br><small>${new Date(u.created_at).toLocaleDateString('tr-TR')}</small></div><button class="dl" data-u="${u.id}">Sil</button></div>`).join(''):'<div class="empty">Kullanıcı yok.</div>';
+  ap.querySelectorAll('.dl').forEach(b=>b.onclick=async()=>{if(!confirm('Kullanıcı silinsin mi?'))return;try{await rpc('admin_delete_user',{p_admin:me.p,p_id:b.dataset.u});await load();drawUsers()}catch(e){ap.textContent=e.message}});
+ };
+ const drawGold=()=>{
+  const ap=$('ap');ap.className='';
+  ap.innerHTML=`<div class="f"><label>Kullanıcı</label><input id="gu" list="gul" autocomplete="off" placeholder="Kullanıcı adı seç veya yaz"><datalist id="gul">${US.map(u=>`<option value="${esc(u.username)}">`).join('')}</datalist></div><div class="f"><label>Altın miktarı</label><input id="ga" type="number" inputmode="numeric" min="1" max="1000000" placeholder="Örn. 500"></div><div class="err" id="ge2"></div><div style="display:flex;gap:8px"><button class="btn" id="gv2">Ver</button><button class="ghost" id="gt2">Geri al</button></div>`;
+  const go=async sign=>{
+   const e=$('ge2'),name=$('gu').value.trim(),n=Math.floor(+$('ga').value);
+   const u=US.find(x=>String(x.username).toLowerCase()==name.toLowerCase());
+   e.style.color='';e.textContent='';
+   if(!u){e.textContent='Listede böyle bir kullanıcı yok.';return}
+   if(!(n>=1&&n<=1000000)){e.textContent='1 ile 1.000.000 arasında bir miktar gir.';return}
+   if(!confirm(u.username+' kullanıcısına '+n+' altın '+(sign>0?'verilsin':'geri alınsın')+' mi?'))return;
+   $('gv2').disabled=$('gt2').disabled=true;
+   try{
+    const r=await rpc('admin_give_gold',{p_admin:me.p,p_id:String(u.id),p_username:u.username,p_amount:sign*n});
+    e.style.color='#3FA86B';e.textContent='Tamam. '+u.username+' yeni bakiye: '+(r&&r.gold!=null?r.gold:'?')+' altın';
+    $('ga').value='';
+   }catch(er){e.textContent=/Could not find|schema cache|does not exist/i.test(er.message)?'Supabase kurulumu (halka_admin_panel.sql) gerekli.':er.message}
+   $('gv2').disabled=$('gt2').disabled=false;
+  };
+  $('gv2').onclick=()=>go(1);$('gt2').onclick=()=>go(-1);
+ };
+ const draw=async()=>{
+  try{await load();tab=='u'?drawUsers():drawGold()}catch(e){$('ap').textContent=e.message}
+ };
+ shell();draw();
 };
 
 /* ===== Aşama 1: profil, altın, görevler ===== */
