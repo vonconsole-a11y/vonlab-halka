@@ -644,10 +644,7 @@ $('go').onclick=async()=>{
  $('go').disabled=true;
  try{
   if(mode=='register'){
-   let n=0;try{n=+localStorage.getItem('halka_regs')||0}catch(e){}
-   if(n>=2)throw new Error('Bu cihazdan en fazla 2 hesap açılabilir.');
    await rpc('register_user',{p_username:u,p_password:p});
-   try{localStorage.setItem('halka_regs',String(n+1))}catch(e){}
   }
   if(u===ADMIN.u){
    try{await rpc('admin_list_users',{p_admin:p})}catch(e){throw new Error('Kullanıcı adı veya şifre hatalı.')}
