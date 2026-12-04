@@ -1390,6 +1390,14 @@ const CATS=[['abi','Abi kardeş','🤝','#F7A63B,#E4791C'],['kanka','Kanka','�
 const flag=c=>String.fromCodePoint(...[...(c||'TR')].map(x=>127397+x.charCodeAt(0)));
 const gOf=c=>GIFTS.find(g=>g[0]==c)||['','🎁','Hediye',0];
 const tw=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tw.t);tw.t=setTimeout(()=>t.classList.remove('on'),2200)};
+const NAME_PRICE=100,FRIEND_PRICE=2000;
+const goldNow=()=>st?+st.gold:0;
+/* Yakın arkadaş isteği: 2000 altın. Altın sunucuda (rel_req_paid) düşülür; hata olursa düşülmez. */
+async function friendReq(u,cat){
+ if(goldNow()<FRIEND_PRICE)throw new Error('Yakın arkadaş eklemek için '+FRIEND_PRICE+' altın gerekir. Bakiyen: '+goldNow());
+ if(!confirm('@'+u+' kişisine yakın arkadaş isteği göndermek '+FRIEND_PRICE+' altın tutar. Onaylıyor musun?'))throw new Error('İptal edildi.');
+ const r=await rpc('rel_req_paid',{...cred(),p_kind:'friend',p_cat:cat,p_target:u,p_price:FRIEND_PRICE});
+ await refreshStats();return r}
 let P=null,PT=null,gsel=null;
 const PH=b=>`<div class="pw"><div class="gph"><button class="ghost" data-a="x">←</button><b>Profil</b></div><div class="empty" style="padding:60px 20px">${b}</div></div>`;
 async function openPF(t){
@@ -1426,7 +1434,20 @@ const PA={
  cover:()=>{if(P.cover)modal(`<img src="${P.cover}" style="width:100%;border-radius:12px">`)},
  covch:()=>{event.stopPropagation();$('cf').click()},
  copy:async()=>{const id=String(100000+Number(P.uid));try{await navigator.clipboard.writeText(id)}catch(e){const t=document.createElement('textarea');t.value=id;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}tw('ID kopyalandı: '+id)},
- edit:()=>{modal(`<h3>Profili düzenle</h3><div class="f"><label>Emoji</label><select id="e1" style="width:100%;padding:11px;border-radius:10px"><option value="">Yok</option><option>💙</option><option>❤️</option></select></div><div class="f"><label>Cinsiyet</label><select id="e2" style="width:100%;padding:11px;border-radius:10px"><option value="">Belirtme</option><option value="m">Erkek</option><option value="f">Kadın</option></select></div><div class="f"><label>Ülke</label><select id="e3" style="width:100%;padding:11px;border-radius:10px">${CTRY.map(c=>`<option value="${c[0]}">${flag(c[0])} ${c[1]}</option>`).join('')}</select></div><button class="btn" id="es">Kaydet</button>`);
+ edit:()=>{modal(`<h3>Profili düzenle</h3><div class="f"><label>Emoji</label><select id="e1" style="width:100%;padding:11px;border-radius:10px"><option value="">Yok</option><option>💙</option><option>❤️</option></select></div><div class="f"><label>Cinsiyet</label><select id="e2" style="width:100%;padding:11px;border-radius:10px"><option value="">Belirtme</option><option value="m">Erkek</option><option value="f">Kadın</option></select></div><div class="f"><label>Ülke</label><select id="e3" style="width:100%;padding:11px;border-radius:10px">${CTRY.map(c=>`<option value="${c[0]}">${flag(c[0])} ${c[1]}</option>`).join('')}</select></div><button class="btn" id="es">Kaydet</button>
+  <div class="f" style="margin-top:18px;padding-top:14px;border-top:1px solid var(--ln)"><label>İsim değiştir · ${NAME_PRICE} altın</label><div class="addf"><input id="nn" maxlength="20" placeholder="Yeni kullanıcı adı" autocomplete="off"><button class="btn sm" id="nb">Değiştir</button></div><p class="rw" style="margin-top:6px">Mevcut isim: <b>${esc(me.u)}</b> · Bakiye: <b>${goldNow()}</b> altın</p><div class="err" id="ne"></div></div>`);
+  $('nb').onclick=async()=>{const v=$('nn').value.trim(),ne=$('ne');ne.textContent='';
+   if(!v){ne.textContent='Yeni ismi yaz.';return}
+   if(v.toLowerCase()==me.u.toLowerCase()){ne.textContent='Yeni isim şu anki isimle aynı.';return}
+   if(v.length<3){ne.textContent='İsim en az 3 karakter olmalı.';return}
+   if(!/^[\p{L}\p{N}_.\-]+$/u.test(v)){ne.textContent='İsimde sadece harf, rakam, _ . - kullanılabilir.';return}
+   if(goldNow()<NAME_PRICE){ne.textContent='Yetersiz bakiye. Gerekli: '+NAME_PRICE+' altın.';return}
+   if(!confirm('İsmin "'+v+'" olarak değiştirilsin mi? '+NAME_PRICE+' altın düşülecek.'))return;
+   $('nb').disabled=true;
+   try{await rpc0('rename_user',{...cred(),p_new:v,p_price:NAME_PRICE});
+    me.u=v;delete me.cn;try{localStorage.setItem('halka',JSON.stringify(me))}catch(x){}
+    await refreshStats();closeM();tw('İsmin değişti ✅ -'+NAME_PRICE+' altın');openPF(me.u)}
+   catch(e){ne.textContent=setupMsg(e);$('nb').disabled=false}};
   $('e1').value=P.emoji;$('e2').value=P.gender;$('e3').value=P.country;
   $('es').onclick=async()=>{try{await setP({p_emoji:$('e1').value,p_gender:$('e2').value,p_country:$('e3').value});closeM();openPF(me.u)}catch(e){pfErr(e)}}},
  sig:()=>{modal(`<h3>Şahsi imza</h3><textarea id="sg" rows="3" maxlength="60">${esc(P.sig)}</textarea><p class="rw" id="sn">${P.sig.length}/60</p><button class="btn" id="ss" style="margin:8px 0">Kaydet</button><button class="ghost" id="sd" style="width:100%">İmzayı sil</button>`);
@@ -1438,9 +1459,9 @@ const PA={
    $('mc').querySelectorAll('[data-md]').forEach(b=>b.onclick=async()=>{try{await rpc('mem_del',{...cred(),p_id:+b.dataset.md});closeM();await openPF(me.u);PA.mems()}catch(e){pfErr(e)}})}},
  gifts:()=>{modal(`<h3>Hediye koleksiyonu · ${P.gcount} Hediye · ${P.stars} Yıldız</h3>${P.gifts.map(g=>`<div class="row"><div>${gOf(g.code)[1]} ${gOf(g.code)[2]}<br><small>Gönderen: <a href="#" data-pf="${esc(g.from_u)}">${esc(g.from_u)}</a> · ${new Date(g.created_at).toLocaleDateString('tr-TR')}</small></div><span>★ ${g.price/10}</span></div>`).join('')||'<div class="empty" style="padding:24px 0">Henüz hediye yok.</div>'}`)},
  war:()=>{const b=[[1,'İlk zafer'],[5,'Savaşçı'],[20,'Komutan']].filter(x=>P.wins>=x[0]);modal(`<h3>Savaş başarıları</h3><div class="stat"><span>Zafer: <b>${P.wins}</b></span><span>Puan: <b>${P.wpoints}</b></span></div>${b.map(x=>`<div class="row"><span>🏆 ${x[1]}</span></div>`).join('')||'<div class="empty">Henüz rozet yok.</div>'}`)},
- add:b=>{const k=b.dataset.k,c=b.dataset.c,send=async u=>{try{await rpc('rel_req',{...cred(),p_kind:k,p_cat:c,p_target:u});closeM();tw('İstek gönderildi')}catch(e){tw(e.message)}};
+ add:b=>{const k=b.dataset.k,c=b.dataset.c,send=async u=>{try{if(k=='friend')await friendReq(u,c);else await rpc('rel_req',{...cred(),p_kind:k,p_cat:c,p_target:u});closeM();tw('İstek gönderildi'+(k=='friend'?' · -'+FRIEND_PRICE+' altın':''))}catch(e){tw(e.message)}};
   if(!P.me)return send(P.u);
-  modal(`<h3>${k=='guard'?'Koruma isteği':'Arkadaş ekle'}</h3><div class="addf"><input id="ru" maxlength="20" placeholder="Kullanıcı adı"><button class="btn sm" id="rg">Gönder</button></div>`);$('rg').onclick=()=>{const u=$('ru').value.trim();if(u)send(u)}},
+  modal(`<h3>${k=='guard'?'Koruma isteği':'Arkadaş ekle'}</h3>${k=='friend'?`<p class="rw" style="margin-bottom:10px">Yakın arkadaş eklemek <b>${FRIEND_PRICE} altın</b> gerektirir.</p>`:''}<div class="addf"><input id="ru" maxlength="20" placeholder="Kullanıcı adı"><button class="btn sm" id="rg">Gönder</button></div>`);$('rg').onclick=()=>{const u=$('ru').value.trim();if(u)send(u)}},
  mb:b=>{const u=b.dataset.u;modal(`<h3>${esc(u)}</h3><button class="btn" data-pf="${esc(u)}" style="margin-bottom:10px">Profili görüntüle</button>${P.me?`<button class="ghost" id="rm" style="width:100%;color:var(--dg)">Kaldır</button>`:''}`);
   if(P.me)$('rm').onclick=async()=>{try{await rpc('rel_del',{...cred(),p_id:+b.dataset.id});closeM();openPF(me.u)}catch(e){pfErr(e)}}},
  inb:async b=>{try{await rpc('rel_resp',{...cred(),p_id:+b.dataset.id,p_ok:b.dataset.ok=='1'});openPF(me.u)}catch(e){pfErr(e)}},
@@ -1588,10 +1609,10 @@ $('kf').onchange=async e=>{
  $('kte').textContent='Yükleniyor…';$('kps').disabled=true;try{KI=await shrinkK(f);if($('kpv')){$('kpv').innerHTML='<img src="'+escA(KI)+'">';$('kpx').classList.remove('hide');$('kte').textContent=''}}catch(er){if($('kte'))$('kte').textContent=er.message}if($('kps'))$('kps').disabled=false;
 };
 function openAddF(u){
- modal(`<h3>@${esc(u)} kişisini ekle</h3><p class="rw" style="margin-bottom:10px">Arkadaşlık türünü seç:</p>${CATS.map(c=>`<button class="btn" data-c="${c[0]}" style="margin-bottom:8px;background:linear-gradient(135deg,${c[3]})">${c[2]} ${c[1]}</button>`).join('')}<div class="err" id="afe"></div>`);
+ modal(`<h3>@${esc(u)} kişisini ekle</h3><p class="rw" style="margin-bottom:10px">Arkadaşlık türünü seç · <b>${FRIEND_PRICE} altın</b></p>${CATS.map(c=>`<button class="btn" data-c="${c[0]}" style="margin-bottom:8px;background:linear-gradient(135deg,${c[3]})">${c[2]} ${c[1]}</button>`).join('')}<div class="err" id="afe"></div>`);
  $('mc').querySelectorAll('[data-c]').forEach(b=>b.onclick=async()=>{
   b.disabled=true;
-  try{await rpc('rel_req',{...cred(),p_kind:'friend',p_cat:b.dataset.c,p_target:u});SENT.add(u.toLowerCase());closeM();tw('İstek gönderildi');
+  try{await friendReq(u,b.dataset.c);SENT.add(u.toLowerCase());closeM();tw('İstek gönderildi');
    document.querySelectorAll('#kfeed .kp').forEach(a=>{const p=KF.items.find(x=>x.id==a.dataset.id);if(p&&p.author.toLowerCase()==u.toLowerCase())a.querySelector('.kx').innerHTML=addBtn(p.author)})}
   catch(e){$('afe').textContent=setupMsg(e);b.disabled=false}
  });
