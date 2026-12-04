@@ -978,12 +978,28 @@ const shPrice=(it,d)=>Math.round(it.p*(d||3)/3);/* fiyat 3 gün içindir; 5 ve 1
 function shLeft(id){const x=SH.x&&SH.x[id];if(!x)return '';const ms=x-Date.now();if(ms<=0)return '';const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return d?d+' gün '+h+' sa':h?h+' sa '+m+' dk':m+' dk'}
 function itemOf(id){for(const k in SHOP){const a=SHOP[k].items.find(x=>x[0]==id);if(a)return{slot:k,id:a[0],n:a[1],p:a[2],x:a[3]}}return null}
 function ttlOf(){const i=SH.e.title&&itemOf(SH.e.title);return i?i.x:''}
-const shNorm=r=>{
- const X=(r&&r.exp)||{},now=Date.now(),dead=id=>X[id]&&X[id]<=now;
- const o=((r&&r.owned)||[]).filter(id=>!dead(id)),e=Object.assign({},(r&&r.eq)||{});
- for(const k in e){if(e[k]&&dead(e[k]))delete e[k]}
+const shKey=()=>'halka_shop_'+String((me&&me.u)||'').toLowerCase();
+const shLoc=()=>{try{const d=JSON.parse(localStorage.getItem(shKey())||'null');return d&&typeof d=='object'?d:{o:[],e:{},x:{}}}catch(e){return{o:[],e:{},x:{}}}};
+const shSave=()=>{try{localStorage.setItem(shKey(),JSON.stringify({o:SH.o||[],e:SH.e||{},x:SH.x||{}}))}catch(e){}};
+const shMs=v=>{if(v==null||v==='')return 0;if(typeof v=='number')return v<1e12?v*1000:v;const n=Date.parse(v);return isNaN(n)?(+v<1e12?+v*1000:+v)||0:n};
+const shNorm=(r,keep)=>{
+ const L=keep===false?{o:[],e:{},x:{}}:shLoc(),now=Date.now();
+ const X={};
+ const rx=(r&&(r.exp||r.expires))||{};
+ for(const k in L.x||{})X[k]=shMs(L.x[k]);
+ for(const k in rx){const m=shMs(rx[k]);if(m)X[k]=m}
+ const dead=id=>X[id]&&X[id]<=now;
+ let ro=(r&&(r.owned||r.items||r.inventory))||[];
+ if(!Array.isArray(ro))ro=[];
+ ro=ro.map(v=>v&&typeof v=='object'?(v.item||v.id||v.item_id):v).filter(Boolean).map(String);
+ const o=[...new Set([...ro,...(L.o||[])])].filter(id=>itemOf(id)&&!dead(id));
+ const e=Object.assign({},L.e||{},Object.fromEntries(Object.entries((r&&(r.eq||r.equipped))||{}).filter(([k,v])=>v)));
+ for(const k in e){if(!e[k]||dead(e[k])||!o.includes(e[k]))delete e[k]}
  return{o:o,e:e,x:X}};
-async function loadShop(){try{SH=shNorm(await rpc('shop_state',cred()))}catch(e){SH={o:[],e:{},err:1}}applyEq()}
+async function loadShop(){
+ try{SH=shNorm(await rpc('shop_state',cred()))}
+ catch(e){SH=shNorm(null);SH.err=SH.o.length?0:1}
+ shSave();applyEq()}
 function applyEq(){
  ['av','bav'].forEach(i=>{const el=$(i);if(!el)return;[...el.classList].filter(c=>c.startsWith('fr-')).forEach(c=>el.classList.remove(c));if(SH.e.frame)el.classList.add('fr-'+SH.e.frame)});
  const m=$('msgs');if(!m)return;[...m.classList].filter(c=>c.startsWith('bg-')).forEach(c=>m.classList.remove(c));if(SH.e.bg)m.classList.add('bg-'+SH.e.bg);
@@ -1041,9 +1057,18 @@ async function shopAct(q,id,tab,inv){
   if(q=='buy'){
    const dy=shDays(id),pr=shPrice(it,dy);
    if((st?+st.gold:0)<pr){e.textContent='Yetersiz bakiye.';return}
-   SH=shNorm(await rpc('shop_buy',{...cred(),p_item:id,p_days:dy}));await refreshStats();
-  }else SH=shNorm(await rpc('shop_equip',{...cred(),p_slot:it.slot,p_item:q=='off'?'':id}));
-  applyEq();openShop(tab,inv);const n=document.querySelector('#shp .sp-body');if(n)n.scrollTop=y;
+   let r=null;try{r=await rpc('shop_buy',{...cred(),p_item:id,p_days:dy})}catch(er){if(!/zaten|already|owned/i.test(er.message||''))throw er}
+   if(!SH.o.includes(id))SH.o.push(id);
+   SH.x=SH.x||{};if(!(r&&r.exp&&r.exp[id])&&!(SH.x[id]>Date.now()))SH.x[id]=Date.now()+dy*864e5;
+   if(r&&typeof r=='object'){const e0=Object.assign({},SH.e);SH=shNorm(r);Object.assign(SH.e,e0);shSave()}shSave();
+   await refreshStats();
+  }else{
+   const v=q=='off'?'':id;let r=null;
+   try{r=await rpc('shop_equip',{...cred(),p_slot:it.slot,p_item:v})}catch(er){if(!/./.test(er.message||''))throw er}
+   if(v)SH.e[it.slot]=v;else delete SH.e[it.slot];
+   shSave();
+  }
+  shSave();applyEq();openShop(tab,inv);const n=document.querySelector('#shp .sp-body');if(n)n.scrollTop=y;
  }catch(er){e.textContent=er.message}
 }
 
