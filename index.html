@@ -533,6 +533,9 @@ clip-path:polygon(0 0,24% 34%,50% 8%,76% 34%,100% 0,82% 100%,18% 100%);animation
 .shp .tb.tx-t2,#app section #msgs .m.me .b.tx-t2{background:#0F2A3A;border-color:#2FD3FF;color:#8EE6FF;box-shadow:inset 0 0 0 1px #2FD3FF}
 .shp .tb.tx-t3,#app section #msgs .m.me .b.tx-t3{background:#3A1426;border-color:#FF5C9A;color:#FFB3D0;box-shadow:inset 0 0 0 1px #FF5C9A}
 .shp .tb.tx-t4,#app section #msgs .m.me .b.tx-t4{background:#16161c;border-color:#8a8af0;animation:rbt 4s linear infinite;box-shadow:inset 0 0 0 1px #8a8af0}
+.room.prem{background:linear-gradient(90deg,#E8A93A22,transparent);box-shadow:inset 3px 0 0 #E8A93A}
+#rooms .room.prem .ra{background:linear-gradient(135deg,#F7D774,#C98A1B)!important;border:2px solid #FFE9A8;box-shadow:0 0 14px #E8A93A88}
+.prem-chip{border:1.5px solid #E8A93A!important;background:linear-gradient(135deg,#F7D77433,#C98A1B22)!important}
 </style>
 </head>
 <body>
@@ -682,7 +685,8 @@ try{const s=JSON.parse(localStorage.getItem('halka')||'null');if(s&&s.u){me=s;st
 const TAGS=[['arkadaslik','Arkadaşlık','#C9743A'],['oyun','Oyun','#5F9A5B'],['video','Video','#B0557A'],['sohbet','Sohbet','#4F8FA8'],['muzik','Müzik','#8A6BB0']];
 let RD=[],cat='all';
 const tgOf=r=>{const m=/^§(\w+)§/.exec(r.description||'');return TAGS.find(t=>t[0]==(m?m[1]:'sohbet'))||TAGS[3]};
-const dsc=r=>(r.description||'').replace(/^§\w+§/,'');
+const dsc=r=>(r.description||'').replace(/^§\w+§♛?/,'');
+const isPrem=r=>/^§\w+§♛/.test((r&&r.description)||'');
 function drawCats(){$('cats').innerHTML=[['all','Bütün']].concat(TAGS).map(t=>`<button class="cat ${cat==t[0]?'on':''}" data-c="${t[0]}">${t[1]}</button>`).join('');
  $('cats').querySelectorAll('.cat').forEach(b=>b.onclick=()=>{cat=b.dataset.c;drawCats();drawRooms()})}
 const ACT={fresh:15*60e3,last:60*60e3,users:30*60e3,live:5*60e3};/* aktiflik ayarları */
@@ -698,7 +702,7 @@ function drawRooms(){
  $('rooms').innerHTML=d.length?d.map((r,i)=>{
   const t=tgOf(r),a=RA&&RA[r.id],n=a?a.u.size:0,ago=a?Date.now()-a.last:null;
   const st=a?(ago<ACT.live?'<span class="rs live">● Şimdi aktif</span>':`<span class="rs">${Math.max(1,Math.round(ago/60000))} dk önce</span>`):(Date.now()-Date.parse(r.created_at)<ACT.fresh?'<span class="rs live">Yeni</span>':'');
-  return `<div class="room ${room&&room.id==r.id?'on':''} ${i<3&&a&&ago<ACT.live?'hot':''}" data-id="${r.id}"><div class="ra" style="background:linear-gradient(135deg,${t[2]},${t[2]}99)">${esc(r.name[0].toUpperCase())}</div><div class="rb"><b>${esc(r.name)}</b><div class="rm"><span class="tgc" style="background:${t[2]}22;color:${t[2]}">${t[1]}</span><span>${PPL}${n||1}</span><em>@${esc(r.owner)}${dsc(r)?' · '+esc(dsc(r)):''}</em></div></div>${st}</div>`}).join(''):'<div class="empty" style="padding:40px 20px">Şu an aktif oda yok.<br>İlk odayı sen kur!</div>';
+  return `<div class="room ${isPrem(r)?'prem':''} ${room&&room.id==r.id?'on':''} ${i<3&&a&&ago<ACT.live?'hot':''}" data-id="${r.id}"><div class="ra" style="background:linear-gradient(135deg,${t[2]},${t[2]}99)">${isPrem(r)?'♛':esc(r.name[0].toUpperCase())}</div><div class="rb"><b>${isPrem(r)?'♛ ':''}${esc(r.name)}</b><div class="rm"><span class="tgc" style="background:${t[2]}22;color:${t[2]}">${t[1]}</span><span>${PPL}${n||1}</span><em>@${esc(r.owner)}${dsc(r)?' · '+esc(dsc(r)):''}</em></div></div>${st}</div>`}).join(''):'<div class="empty" style="padding:40px 20px">Şu an aktif oda yok.<br>İlk odayı sen kur!</div>';
  $('rooms').querySelectorAll('.room').forEach(el=>el.onclick=()=>openRoom(RD.find(x=>x.id==el.dataset.id)));
 }
 async function loadRooms(){
@@ -774,9 +778,9 @@ function openRoom(r){
  if(room&&room.id==r.id){restoreRoom();return}
  if(room)leaveRoom();
  room=r;lastSig='';
- const rt=tgOf(r);$('sf').closest('section').style.setProperty('--rc',rt[2]);
+ const rt=tgOf(r);$('sf').closest('section').style.setProperty('--rc',isPrem(r)?'#E8A93A':rt[2]);
  $('seats').classList.remove('hide');$('rcnt').classList.remove('hide');RS=null;drawSeats();rsPoll();clearInterval(RSI);RSI=setInterval(rsPoll,5000);
- $('rn').textContent=r.name;$('rd').textContent=rt[1]+' · '+(dsc(r)||'@'+r.owner);
+ $('rn').textContent=(isPrem(r)?'♛ ':'')+r.name;$('rd').textContent=(isPrem(r)?'Premium · ':'')+rt[1]+' · '+(dsc(r)||'@'+r.owner);
  $('sf').classList.remove('hide');
  $('dr').classList.toggle('hide',!me.admin);
  $('app').classList.add('inroom');$('lv').classList.remove('hide');$('rmini').classList.add('hide');
@@ -796,7 +800,7 @@ function leaveRoom(){
  clearInterval(RSI);clearInterval(tm);
  const r0=room,own0=r0&&me&&String(r0.owner).toLowerCase()==me.u.toLowerCase();
  if(r0&&me&&!me.admin)rpc('rs_leave',{...cred(),p_room:String(r0.id)}).catch(()=>{});
- if(own0)delRoom(r0).then(()=>{tw('Odan silindi');if(!room)loadRooms()}).catch(()=>{});
+ if(own0)delRoom(r0).then(()=>{tw(isPrem(r0)?'Premium odan kapandı':'Odan silindi');if(!room)loadRooms()}).catch(()=>{});
  ['seats','rcnt','lv','sf','dr','rmini'].forEach(i=>$(i).classList.add('hide'));
  $('app').classList.remove('inroom');
  $('rn').textContent='Bir oda seç';$('rd').textContent='';
@@ -825,7 +829,7 @@ async function ownerSit(r){
  if(!me||String(r.owner).toLowerCase()!=me.u.toLowerCase())return;
  try{await rpc('rs_ping',{...cred(),p_room:String(r.id)});await rpc('rs_sit',{...cred(),p_room:String(r.id),p_seat:0});if(room===r)await rsPoll()}catch(e){}
 }
-$('bk').onclick=minimizeRoom;$('lv').onclick=()=>{if(room&&me&&String(room.owner).toLowerCase()==me.u.toLowerCase()&&!confirm('Odadan çıkarsan odan tamamen silinecek. Emin misin?'))return;leaveRoom()};$('rmini').onclick=restoreRoom;
+$('bk').onclick=minimizeRoom;$('lv').onclick=()=>{if(room&&me&&String(room.owner).toLowerCase()==me.u.toLowerCase()&&!confirm(isPrem(room)?'Odadan çıkarsan oda kapanır. Profilindeki Premium Sohbet Odası kısmından tekrar açabilirsin. Çıkılsın mı?':'Odadan çıkarsan odan tamamen silinecek. Emin misin?'))return;leaveRoom()};$('rmini').onclick=restoreRoom;
 
 async function loadMsgs(force){
  if(!room)return;
@@ -1390,7 +1394,7 @@ const CATS=[['abi','Abi kardeş','🤝','#F7A63B,#E4791C'],['kanka','Kanka','�
 const flag=c=>String.fromCodePoint(...[...(c||'TR')].map(x=>127397+x.charCodeAt(0)));
 const gOf=c=>GIFTS.find(g=>g[0]==c)||['','🎁','Hediye',0];
 const tw=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tw.t);tw.t=setTimeout(()=>t.classList.remove('on'),2200)};
-const NAME_PRICE=100,FRIEND_PRICE=2000;
+const NAME_PRICE=100,FRIEND_PRICE=2000,PREM_PRICE=2000;
 const goldNow=()=>st?+st.gold:0;
 /* Yakın arkadaş isteği: 2000 altın. Altın sunucuda (rel_req_paid) düşülür; hata olursa düşülmez. */
 async function friendReq(u,cat){
@@ -1399,11 +1403,23 @@ async function friendReq(u,cat){
  const r=await rpc('rel_req_paid',{...cred(),p_kind:'friend',p_cat:cat,p_target:u,p_price:FRIEND_PRICE});
  await refreshStats();return r}
 let P=null,PT=null,gsel=null;
+const findLive=r=>(RD||[]).find(x=>isPrem(x)&&String(x.owner).toLowerCase()==String(r.owner).toLowerCase()&&x.name==r.name);
+/* Premium oda: sahibi tıklarsa kapalıysa açılır; diğerleri sadece açıksa girer */
+async function enterPrem(r){
+ await loadRooms();let live=findLive(r);
+ const mine=me&&String(r.owner).toLowerCase()==me.u.toLowerCase();
+ if(!live){
+  if(!mine)throw new Error('Oda şu an kapalı. Sahibi açınca girebilirsin.');
+  await rpc('create_room',{...cred(),p_name:r.name,p_desc:'§'+r.tag+'§♛'+(r.descr||'')});
+  await rpc('ro_ping',cred()).catch(()=>{});await loadRooms();live=findLive(r);
+  if(!live)throw new Error('Oda açılamadı, tekrar dene.');
+ }
+ PA.x();openRoom(live)}
 const PH=b=>`<div class="pw"><div class="gph"><button class="ghost" data-a="x">←</button><b>Profil</b></div><div class="empty" style="padding:60px 20px">${b}</div></div>`;
 async function openPF(t){
  PT=t;$('pf').classList.remove('hide');
  if(!P||P.u.toLowerCase()!=t.toLowerCase())$('pf').innerHTML=PH('Yükleniyor…');
- try{P=await rpc('prof_get',{...cred(),p_target:t});pfDraw()}
+ try{P=await rpc('prof_get',{...cred(),p_target:t});P.prem=await rpc('premium_list',{...cred(),p_target:t}).then(r=>Array.isArray(r)?r:[]).catch(()=>[]);pfDraw()}
  catch(e){P=null;$('pf').innerHTML=PH(esc(setupMsg(e))+'<br><button class="ghost" data-a="r" style="margin-top:12px">Tekrar dene</button>')}
 }
 function pfDraw(){
@@ -1412,7 +1428,10 @@ function pfDraw(){
  const cn=(CTRY.find(c=>c[0]==d.country)||CTRY[0])[1];
  const mb=(f,k)=>`<button class="pa" data-a="mb" data-id="${f.id}" data-u="${esc(f.u)}" title="${esc(f.u)}">${esc(f.u[0].toUpperCase())}</button>`;
  const cards=CATS.map(c=>`<div class="fc" style="background:linear-gradient(135deg,${c[3]})"><div class="fh"><span>${c[2]}</span><b>${c[1]}</b><button class="pl" data-a="add" data-k="friend" data-c="${c[0]}">+</button></div><div class="fm">${d.friends.filter(f=>f.kind=='friend'&&f.cat==c[0]).map(mb).join('')}</div></div>`).join('');
- const gu=d.friends.filter(f=>f.kind=='guard');
+ const gm={};(d.gifts||[]).forEach(g=>{const k=String(g.from_u).toLowerCase();(gm[k]=gm[k]||{u:g.from_u,s:0}).s+=Number(g.price)/10});
+ const gu=Object.values(gm).sort((a,b)=>b.s-a.s||a.u.localeCompare(b.u));
+ const medal=['🥇','🥈','🥉'];
+ const guardRows=gu.map((f,i)=>`<a href="#" data-pf="${esc(f.u)}" style="display:flex;align-items:center;gap:10px;padding:7px 0;color:inherit;text-decoration:none"><span style="width:26px;text-align:center;font-weight:700">${medal[i]||(i+1)}</span><span class="pa" style="pointer-events:none">${esc(String(f.u)[0].toUpperCase())}</span><b style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.u)}</b><span>★ ${f.s}</span></a>`).join('');
  $('pf').innerHTML=`<div class="pw"><div class="cv" data-a="cover" style="${d.cover?`background-image:url(${d.cover})`:''}"><div class="tb"><button class="ib" data-a="x">←</button><span>${own?'<button class="ib" data-a="covch">📷</button> <button class="ib" data-a="edit">⚙</button>':`<button class="ib" data-a="blk">${d.blockedByMe?'🚫':'⋯'}</button>`}</span></div></div>
  <div class="pc"><div class="pav">${av}</div><div class="pn">${esc(d.u)} ${esc(d.emoji)} ${d.gender=='m'?'♂':d.gender=='f'?'♀':''}</div>
  <div class="tg"><span class="lv">Lv.${lv}</span><span>🏅 ${rk}</span><span>${flag(d.country)} ${cn}</span><span>ID: ${d.uid?100000+Number(d.uid):'—'} <button class="ghost" style="padding:0 6px;font-size:12px" data-a="copy">⧉</button></span></div>
@@ -1420,8 +1439,8 @@ function pfDraw(){
  <div class="sc"><div class="sh" data-a="gifts">Hediye Duvarı <small>${d.gcount} Hediye · ${d.stars} Yıldız ›</small></div><div class="gi">${d.gifts.slice(0,8).map(g=>`<span>${gOf(g.code)[1]}</span>`).join('')||'<span class="rw" style="width:auto;background:none;font-size:13px">Henüz hediye yok.</span>'}</div></div>
  <div class="sc"><div class="sh">Şahsi İmza ${own?'<button class="ghost" data-a="sig">Düzenle</button>':''}</div><div class="rw" style="margin-top:6px;font-size:14px">${esc(d.sig)||'Bu kişi hiçbir şey söylemiyor!'}</div></div>
  <div class="sc"><div class="sh">Yakın Arkadaş</div>${cards}</div>
- <div class="sc"><div class="sh">Koruma <small>${gu.length}</small></div><div class="rowav">${gu.map(mb).join('')}<button class="pa" data-a="add" data-k="guard" data-c="">+</button></div></div>
- <div class="sc"><div class="sh">Premium Sohbet Odası <small>${d.rooms.length}</small></div><div class="rowav">${d.rooms.map((r,i)=>`<button class="ghost" data-a="room" data-i="${i}">💬 ${esc(r.name)}</button>`).join('')||'<span class="rw">Oda yok.</span>'}</div></div>
+ <div class="sc"><div class="sh">Koruma <small>${gu.length}</small></div>${guardRows||'<div class="rw" style="margin-top:6px">Henüz kimse yıldız göndermedi.</div>'}</div>
+ <div class="sc"><div class="sh">Premium Sohbet Odası <small>${(d.prem||[]).length}${own&&!(d.prem||[]).length?' <button class="pa" data-a="pbuy" style="width:26px;height:26px;font-size:16px;margin-left:6px">+</button>':''}</small></div><div class="rowav">${(d.prem||[]).map((r,i)=>`<button class="ghost prem-chip" data-a="prem" data-i="${i}">♛ ${esc(r.name)}</button>`).join('')||'<span class="rw">Oda yok.</span>'}</div></div>
  <div class="sc"><div class="sh" data-a="war">Savaş Başarıları <small>${d.wins} zafer · ${d.wpoints} puan ›</small></div></div></div>
  ${own?'':`<div class="bb"><button style="background:#F25C9A" data-a="gift">🎁 Hediye Et</button><button style="background:#3B82F6" data-a="dm">💬 Mesaj Gönder</button></div>`}</div>`;
 }
@@ -1471,6 +1490,19 @@ const PA={
   $('mc').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{gsel=gOf(b.dataset.g);$('mc').querySelectorAll('.gg button').forEach(x=>x.classList.toggle('on',x==b));$('gs2').disabled=false;$('gs2').textContent=gsel[2]+' gönder · '+gsel[3]+' altın';$('ge').textContent=''});
   $('gs2').onclick=async()=>{if(!gsel)return;if((st?+st.gold:0)<gsel[3]){$('ge').textContent='Yetersiz bakiye.';return}$('gs2').disabled=true;
    try{await rpc('gift_send',{...cred(),p_target:P.u,p_code:gsel[0]});await refreshStats();closeM();tw('Hediye gönderildi 🎁');openPF(P.u)}catch(e){$('ge').textContent=e.message;$('gs2').disabled=false}}},
+ pbuy:()=>{let tag=null;
+  modal(`<h3>♛ Premium Sohbet Odası</h3><p class="rw" style="margin-bottom:10px">Bir kez <b>${PREM_PRICE} altın</b> ödersin. Odan kalıcıdır, silinmez; kendi çerçevesi ve profili olur. Odadan çıkarsan kapanır, profilinden tekrar açarsın.<br>Bakiye: <b>${goldNow()}</b> altın</p><div class="f"><label>Oda adı</label><input id="pn1" maxlength="40"></div><div class="f"><label>Etiket</label><div class="tp">${TAGS.map(t=>`<button data-t="${t[0]}" data-col="${t[2]}">${t[1]}</button>`).join('')}</div></div><div class="f"><label>Açıklama (isteğe bağlı)</label><input id="pd1" maxlength="80"></div><div class="err" id="pe1"></div><button class="btn" id="pk" style="background:linear-gradient(135deg,#F7D774,#C98A1B)">Satın al · ${PREM_PRICE} altın</button>`);
+  $('mc').querySelectorAll('.tp button').forEach(b=>b.onclick=()=>{tag=b.dataset.t;$('mc').querySelectorAll('.tp button').forEach(x=>{const on=x==b;x.classList.toggle('on',on);x.style.background=on?x.dataset.col:''})});
+  $('pk').onclick=async()=>{const n=$('pn1').value.trim(),e=$('pe1');e.textContent='';
+   if(!n){e.textContent='Oda adı gerekli.';return}if(!tag){e.textContent='Bir etiket seç.';return}
+   if(goldNow()<PREM_PRICE){e.textContent='Yetersiz bakiye. Gerekli: '+PREM_PRICE+' altın.';return}
+   if(!confirm('Premium oda '+PREM_PRICE+' altına satın alınsın mı?'))return;
+   $('pk').disabled=true;
+   try{await rpc('premium_buy',{...cred(),p_name:n,p_tag:tag,p_descr:$('pd1').value.trim(),p_price:PREM_PRICE});await refreshStats();closeM();tw('Premium odan hazır ♛');await openPF(me.u)}
+   catch(er){e.textContent=setupMsg(er);$('pk').disabled=false}}},
+ prem:b=>{const r=P.prem[+b.dataset.i],t=TAGS.find(x=>x[0]==r.tag)||TAGS[3],mine=me&&String(r.owner).toLowerCase()==me.u.toLowerCase();
+  modal(`<div style="height:90px;border-radius:14px;background:linear-gradient(135deg,#F7D774,#C98A1B,#7A4A0C)"></div><div style="text-align:center;margin-top:-36px"><div class="ra" style="margin:0 auto 8px;width:72px;height:72px;font-size:32px;background:linear-gradient(135deg,#F7D774,#C98A1B);border:3px solid #FFF3D6;box-shadow:0 0 16px #E8A93A99">♛</div><h3 style="margin:4px 0">${esc(r.name)}</h3><div class="rw"><span class="tgc" style="background:${t[2]}22;color:${t[2]}">${t[1]}</span> · <a href="#" data-pf="${esc(r.owner)}">@${esc(r.owner)}</a></div>${r.descr?`<p class="rw" style="margin:10px 0">${esc(r.descr)}</p>`:''}<p class="rw" style="margin:8px 0 14px">Kuruluş: ${new Date(r.created_at).toLocaleDateString('tr-TR')}</p><button class="btn" id="pgo" style="background:linear-gradient(135deg,#F7D774,#C98A1B)">${mine?'Odayı aç / gir':'Odaya gir'}</button><div class="err" id="pge"></div></div>`);
+  $('pgo').onclick=async()=>{$('pgo').disabled=true;try{await enterPrem(r);closeM()}catch(er){$('pge').textContent=er.message;$('pgo').disabled=false}}},
  dm:()=>openChat(P.u)
 };
 $('pf').onclick=e=>{const b=e.target.closest('[data-a]');if(b&&PA[b.dataset.a])PA[b.dataset.a](b)};
