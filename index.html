@@ -936,7 +936,7 @@ function paintTop(){setAv($('av'),me.u,st&&st.avatar);setAv($('bav'),me.u,st&&st
 async function refreshStats(){try{st=await rpc('stats_get',cred())}catch(e){st=st||{avatar:'',bio:'',gold:0,popularity:0}}paintTop()}
 async function ping(){try{await rpc('online_ping',cred())}catch(e){}try{await rpc('halka_presence',cred())}catch(e){}}
 function ROP(){if(me&&!me.admin)rpc('ro_ping',cred()).catch(()=>{})}
-function initStats(){SH={o:[],e:{}};loadShop();st=null;paintTop();refreshStats();ping();ROP();clearInterval(window._pg);window._pg=setInterval(ping,60000);clearInterval(window._rop);window._rop=setInterval(ROP,25000)}
+function initStats(){SH=shNorm(null);applyEq();loadShop();st=null;paintTop();refreshStats();ping();ROP();clearInterval(window._pg);window._pg=setInterval(ping,60000);clearInterval(window._rop);window._rop=setInterval(ROP,25000)}
 $('av').onclick=()=>openProfile();
 document.querySelectorAll('.q').forEach(b=>b.onclick=()=>{
  if(b.dataset.q=='task')openTasks();else if(b.dataset.q=='rank')openRank();else if(b.dataset.q=='online')openOnline();else modal('<h3>Yakında</h3><p class="sub" style="margin:0">Bu bölüm sonraki aşamada eklenecek.</p>')});
@@ -981,9 +981,10 @@ function ttlOf(){const i=SH.e.title&&itemOf(SH.e.title);return i?i.x:''}
 const shKey=()=>'halka_shop_'+String((me&&me.u)||'').toLowerCase();
 const shLoc=()=>{try{const d=JSON.parse(localStorage.getItem(shKey())||'null');return d&&typeof d=='object'?d:{o:[],e:{},x:{}}}catch(e){return{o:[],e:{},x:{}}}};
 const shSave=()=>{try{localStorage.setItem(shKey(),JSON.stringify({o:SH.o||[],e:SH.e||{},x:SH.x||{}}))}catch(e){}};
-const shMs=v=>{if(v==null||v==='')return 0;if(typeof v=='number')return v<1e12?v*1000:v;const n=Date.parse(v);return isNaN(n)?(+v<1e12?+v*1000:+v)||0:n};
-const shNorm=(r,keep)=>{
- const L=keep===false?{o:[],e:{},x:{}}:shLoc(),now=Date.now();
+const shMs=v=>{if(v==null||v==='')return 0;let m;if(typeof v=='number')m=v<1e12?v*1000:v;else{const n=Date.parse(v);m=isNaN(n)?(+v<1e12?+v*1000:+v)||0:n}return m>9.4e11?m:0};/* 2000 yılından eski/anlamsız süre değerleri yok sayılır */
+const shCur=()=>{const L=shLoc(),M=(typeof SH=='object'&&SH)||{};return{o:[...new Set([...(L.o||[]),...(M.o||[])])],e:Object.assign({},L.e||{},M.e||{}),x:Object.assign({},L.x||{},M.x||{})}};
+const shNorm=(r,base)=>{
+ const L=base||shCur(),now=Date.now();
  const X={};
  const rx=(r&&(r.exp||r.expires))||{};
  for(const k in L.x||{})X[k]=shMs(L.x[k]);
@@ -996,9 +997,11 @@ const shNorm=(r,keep)=>{
  const e=Object.assign({},L.e||{},Object.fromEntries(Object.entries((r&&(r.eq||r.equipped))||{}).filter(([k,v])=>v)));
  for(const k in e){if(!e[k]||dead(e[k])||!o.includes(e[k]))delete e[k]}
  return{o:o,e:e,x:X}};
+var _shSeq=0;
 async function loadShop(){
- try{SH=shNorm(await rpc('shop_state',cred()))}
- catch(e){SH=shNorm(null);SH.err=SH.o.length?0:1}
+ const my=++_shSeq;
+ try{const r=await rpc('shop_state',cred());if(my!==_shSeq)return;SH=shNorm(r)}
+ catch(e){if(my!==_shSeq)return;SH=shNorm(null);SH.err=SH.o.length?0:1}
  shSave();applyEq()}
 function applyEq(){
  ['av','bav'].forEach(i=>{const el=$(i);if(!el)return;[...el.classList].filter(c=>c.startsWith('fr-')).forEach(c=>el.classList.remove(c));if(SH.e.frame)el.classList.add('fr-'+SH.e.frame)});
@@ -1059,8 +1062,10 @@ async function shopAct(q,id,tab,inv){
    if((st?+st.gold:0)<pr){e.textContent='Yetersiz bakiye.';return}
    let r=null;try{r=await rpc('shop_buy',{...cred(),p_item:id,p_days:dy})}catch(er){if(!/zaten|already|owned/i.test(er.message||''))throw er}
    if(!SH.o.includes(id))SH.o.push(id);
-   SH.x=SH.x||{};if(!(r&&r.exp&&r.exp[id])&&!(SH.x[id]>Date.now()))SH.x[id]=Date.now()+dy*864e5;
-   if(r&&typeof r=='object'){const e0=Object.assign({},SH.e);SH=shNorm(r);Object.assign(SH.e,e0);shSave()}shSave();
+   SH.x=SH.x||{};if(!(SH.x[id]>Date.now()))SH.x[id]=Date.now()+dy*864e5;
+   shSave();/* ürün önce yerelde kalıcı kaydedilir */
+   if(r&&typeof r=='object'){const cur={o:[...SH.o],e:Object.assign({},SH.e),x:Object.assign({},SH.x)};const n=shNorm(r,cur);n.o=[...new Set([...n.o,id])];if(!(n.x[id]>Date.now()))n.x[id]=cur.x[id];n.e=Object.assign({},n.e,cur.e);SH=n}
+   shSave();
    await refreshStats();
   }else{
    const v=q=='off'?'':id;let r=null;
