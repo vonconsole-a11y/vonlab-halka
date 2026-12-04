@@ -936,7 +936,7 @@ function paintTop(){setAv($('av'),me.u,st&&st.avatar);setAv($('bav'),me.u,st&&st
 async function refreshStats(){try{st=await rpc('stats_get',cred())}catch(e){st=st||{avatar:'',bio:'',gold:0,popularity:0}}paintTop()}
 async function ping(){try{await rpc('online_ping',cred())}catch(e){}try{await rpc('halka_presence',cred())}catch(e){}}
 function ROP(){if(me&&!me.admin)rpc('ro_ping',cred()).catch(()=>{})}
-function initStats(){SH=shNorm(null);applyEq();loadShop();st=null;paintTop();refreshStats();ping();ROP();clearInterval(window._pg);window._pg=setInterval(ping,60000);clearInterval(window._rop);window._rop=setInterval(ROP,25000)}
+function initStats(){SH={o:[],e:{},x:{}};loadShop();st=null;paintTop();refreshStats();ping();ROP();clearInterval(window._pg);window._pg=setInterval(ping,60000);clearInterval(window._rop);window._rop=setInterval(ROP,25000)}
 $('av').onclick=()=>openProfile();
 document.querySelectorAll('.q').forEach(b=>b.onclick=()=>{
  if(b.dataset.q=='task')openTasks();else if(b.dataset.q=='rank')openRank();else if(b.dataset.q=='online')openOnline();else modal('<h3>Yakında</h3><p class="sub" style="margin:0">Bu bölüm sonraki aşamada eklenecek.</p>')});
@@ -997,11 +997,10 @@ const shNorm=(r,base)=>{
  const e=Object.assign({},L.e||{},Object.fromEntries(Object.entries((r&&(r.eq||r.equipped))||{}).filter(([k,v])=>v)));
  for(const k in e){if(!e[k]||dead(e[k])||!o.includes(e[k]))delete e[k]}
  return{o:o,e:e,x:X}};
-var _shSeq=0;
 async function loadShop(){
- const my=++_shSeq;
- try{const r=await rpc('shop_state',cred());if(my!==_shSeq)return;SH=shNorm(r)}
- catch(e){if(my!==_shSeq)return;SH=shNorm(null);SH.err=SH.o.length?0:1}
+ const my=(window._shSeq=(window._shSeq||0)+1);
+ try{const r=await rpc('shop_state',cred());if(my!==window._shSeq)return;SH=shNorm(r)}
+ catch(e){if(my!==window._shSeq)return;SH=shNorm(null);SH.err=SH.o.length?0:1}
  shSave();applyEq()}
 function applyEq(){
  ['av','bav'].forEach(i=>{const el=$(i);if(!el)return;[...el.classList].filter(c=>c.startsWith('fr-')).forEach(c=>el.classList.remove(c));if(SH.e.frame)el.classList.add('fr-'+SH.e.frame)});
