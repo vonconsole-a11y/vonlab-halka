@@ -84,10 +84,10 @@ section{flex:1;display:flex;flex-direction:column;min-width:0}
 .gold{display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--ln);border-radius:20px;padding:5px 12px 5px 8px;font-size:14px}
 .gold svg{width:18px;height:18px}
 .quick{display:flex;gap:10px;padding:14px 16px 4px}
-.q{flex:1;border:1px solid var(--ln);background:var(--bg);border-radius:14px;padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;font-size:13px;transition:transform .15s}
+.q{flex:1;border:1px solid var(--ln);background:var(--bg);border-radius:14px;padding:14px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;font-size:13px;transition:transform .15s}
 .q:active{transform:scale(.96)}
-.q i{width:40px;height:40px;border-radius:12px;display:grid;place-items:center}
-.q svg{width:22px;height:22px}
+.q i{width:56px;height:56px;border-radius:0;background:none!important;box-shadow:none;display:grid;place-items:center}
+.q svg{width:42px;height:42px}
 .pg{height:6px;background:var(--ln);border-radius:3px;overflow:hidden;margin-top:8px}
 .pg i{display:block;height:100%;background:var(--ac);transition:width .4s}
 .tk{padding:12px 0;border-bottom:1px solid var(--ln)}
@@ -216,10 +216,10 @@ aside{overflow-y:auto}
 .gg button.on{border-color:#7B3FF2;background:rgba(123,63,242,.18)}
 
 #bn{display:flex;flex:none;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:var(--sf);border-top:1px solid var(--ln)}
-#bn button{flex:1;border:0;border-radius:14px;padding:7px 2px;background:rgba(123,63,242,.10);color:#A99FC9;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;cursor:pointer;transition:transform .15s}
+#bn button{flex:1;border:0;border-radius:14px;padding:7px 2px;background:none;color:#A99FC9;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;cursor:pointer;transition:transform .15s}
 #bn button:active{transform:scale(.95)}
-#bn button.on{background:rgba(123,63,242,.30);color:#C9B3FF;font-weight:600}
-#bn svg{width:24px;height:24px}
+#bn button.on{background:none;color:#C9B3FF;font-weight:600}
+#bn svg{width:32px;height:32px}
 
 #app[data-tab=h] section,#app[data-tab=m] section,#app[data-tab=k] section,#app[data-tab=b] section{display:none}
 #app[data-tab=h] aside,#app[data-tab=m] aside,#app[data-tab=k] aside,#app[data-tab=b] aside{width:100%;max-width:560px;margin:0 auto;border:0}
@@ -329,8 +329,8 @@ aside{overflow-y:auto}
 #bn button{position:relative}
 .bdg{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#E5322D;color:#fff;font:700 11px/16px -apple-system,Inter,sans-serif;text-align:center;border:2px solid var(--sf)}
 #bn .bdg{top:1px;right:calc(50% - 26px)}
-.rq{position:relative;width:42px;height:42px;border-radius:50%;border:1px solid var(--ln);background:var(--bg);display:grid;place-items:center;cursor:pointer;padding:0;color:var(--ink);flex:none}
-.rq svg{width:22px;height:22px}
+.rq{position:relative;width:48px;height:48px;border-radius:50%;border:0;background:none;display:grid;place-items:center;cursor:pointer;padding:0;color:var(--ink);flex:none}
+.rq svg{width:32px;height:32px}
 .rq:active{transform:scale(.94)}
 .fro{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;cursor:pointer}
 .fro:hover{background:var(--bg)}
@@ -392,6 +392,8 @@ section .ch .ghost#dr{width:auto;border-radius:18px;padding:0 12px;font-size:12p
 .seat2 i svg{width:44%;height:44%}
 .seat2.on i{color:#fff;font-weight:700;font-size:clamp(22px,7vw,30px);border-color:#E8A93A;box-shadow:0 3px 12px rgba(0,0,0,.18)}
 .seat2 span{font-size:12px;font-weight:600;font-style:italic;font-family:Georgia,'Times New Roman',serif;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.seats.prem .seat2 i{border-color:#F7D774;box-shadow:0 0 0 3px rgba(232,169,58,.22),0 0 16px rgba(232,169,58,.35)}
+.seats.prem .seat2 .crn{opacity:1!important}
 .seat2.host i{box-shadow:0 0 0 3px rgba(232,169,58,.28),0 4px 14px rgba(0,0,0,.2)}
 section #msgs{padding:10px 14px;gap:8px}
 section #msgs .sys{background:color-mix(in srgb,var(--sf) 70%,transparent);border:1px solid color-mix(in srgb,var(--sf) 80%,transparent);border-radius:14px;padding:10px 14px;font-size:13px;line-height:1.5;color:var(--ink);backdrop-filter:blur(6px)}
@@ -499,8 +501,8 @@ clip-path:polygon(0 0,24% 34%,50% 8%,76% 34%,100% 0,82% 100%,18% 100%);animation
 /* tam ekran mağaza */
 .shp{position:fixed;inset:0;z-index:25;display:flex;flex-direction:column;color:#fff;background:radial-gradient(120% 60% at 50% -10%,#3B1B85 0%,#1A0D3D 45%,#07030F 100%);font-family:inherit}
 .sp-top{display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 8px;flex:none}
-.sp-back,.sp-bag{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#fff;font-size:20px;cursor:pointer;display:grid;place-items:center;position:relative;padding:0;backdrop-filter:blur(8px)}
-.sp-bag svg{width:22px;height:22px}.sp-bag.on{background:linear-gradient(135deg,#F7C948,#E8A93A);color:#3b2a00;border-color:transparent}
+.sp-back,.sp-bag{width:46px;height:46px;border-radius:50%;border:0;background:none;color:#fff;font-size:20px;cursor:pointer;display:grid;place-items:center;position:relative;padding:0;backdrop-filter:blur(8px)}
+.sp-bag svg{width:32px;height:32px}.sp-bag.on{background:none;color:#F7C948;border-color:transparent}
 .sp-bag small{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:#FF5C9A;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 4px}
 .sp-t{flex:1;font-size:22px;font-weight:800;letter-spacing:.3px}
 .sp-hero{margin:6px 16px 14px;padding:16px 18px;border-radius:20px;background:linear-gradient(135deg,rgba(247,201,72,.22),rgba(232,169,58,.06));border:1px solid rgba(247,201,72,.45);display:flex;align-items:center;gap:14px;box-shadow:0 8px 28px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12);flex:none}
@@ -575,7 +577,7 @@ clip-path:polygon(0 0,24% 34%,50% 8%,76% 34%,100% 0,82% 100%,18% 100%);animation
  </header>
  <main>
   <aside>
-   <div id="hubH"><div class="quick"><button class="q" data-q="rank"><i style="background:rgba(232,169,58,.18);color:#E8A93A"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H4v1a3 3 0 0 0 4 3M16 6h4v1a3 3 0 0 1-4 3M12 13v4M8 20h8"/></svg></i>Sıralama</button><button class="q" data-q="task"><i style="background:rgba(123,63,242,.20);color:var(--ac)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 13l2 2 4-4"/></svg></i>Görev</button><button class="q" data-q="online"><i style="background:rgba(52,168,110,.16);color:#34A86E"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></i>Çevrimiçi</button></div>
+   <div id="hubH"><div class="quick"><button class="q" data-q="rank"><i style="color:#E8A93A"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H4v1a3 3 0 0 0 4 3M16 6h4v1a3 3 0 0 1-4 3M12 13v4M8 20h8"/></svg></i>Sıralama</button><button class="q" data-q="task"><i style="color:var(--ac)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 13l2 2 4-4"/></svg></i>Görev</button><button class="q" data-q="online"><i style="color:#34A86E"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></i>Çevrimiçi</button></div>
    <div class="gh">Oyunlar</div>
    <button class="gc" data-g="domino"><span class="ol"></span><span class="t">Domino</span><span class="s">2-4 kişilik</span><svg viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(-16 40 42)"><rect x="16" y="6" width="40" height="68" rx="7" fill="#FAF8F2" stroke="#3a2a1a" stroke-width="3"/><line x1="16" y1="40" x2="56" y2="40" stroke="#3a2a1a" stroke-width="3"/><circle cx="28" cy="18" r="3.6" fill="#222"/><circle cx="44" cy="28" r="3.6" fill="#222"/><circle cx="28" cy="50" r="3.6" fill="#222"/><circle cx="44" cy="50" r="3.6" fill="#222"/><circle cx="28" cy="62" r="3.6" fill="#222"/><circle cx="44" cy="62" r="3.6" fill="#222"/></g><g transform="rotate(14 86 42)"><rect x="66" y="6" width="40" height="68" rx="7" fill="#FAF8F2" stroke="#3a2a1a" stroke-width="3"/><line x1="66" y1="40" x2="106" y2="40" stroke="#3a2a1a" stroke-width="3"/><circle cx="76" cy="16" r="3.6" fill="#222"/><circle cx="96" cy="16" r="3.6" fill="#222"/><circle cx="86" cy="26" r="3.6" fill="#222"/><circle cx="76" cy="34" r="3.6" fill="#222"/><circle cx="96" cy="34" r="3.6" fill="#222"/><circle cx="76" cy="50" r="3.6" fill="#222"/><circle cx="86" cy="58" r="3.6" fill="#222"/><circle cx="96" cy="66" r="3.6" fill="#222"/></g></svg></button>
    <button class="gc" data-g="uno" style="background:linear-gradient(135deg,#3B7BEE,#1F4FBA);box-shadow:0 4px 0 #14327F"><span class="ol"></span><span class="t">Uno</span><span class="s">2-4 kişilik · 5 dk</span><svg viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(-20 36 44)"><rect x="14" y="8" width="38" height="58" rx="7" fill="#F2B632" stroke="#fff" stroke-width="3"/><text x="33" y="45" font-size="22" font-weight="800" fill="#fff" text-anchor="middle">7</text></g><g transform="rotate(-2 62 44)"><rect x="42" y="8" width="38" height="58" rx="7" fill="#3D7FE0" stroke="#fff" stroke-width="3"/><text x="61" y="45" font-size="18" font-weight="800" fill="#fff" text-anchor="middle">+2</text></g><g transform="rotate(18 90 44)"><rect x="70" y="8" width="38" height="58" rx="7" fill="#3FA86B" stroke="#fff" stroke-width="3"/><text x="89" y="45" font-size="22" font-weight="800" fill="#fff" text-anchor="middle">⊘</text></g></svg></button>
@@ -753,6 +755,7 @@ function drawSeats(){
   const own=u.toLowerCase()==String(room.owner).toLowerCase();
   return `<div class="seat2 on ${own?'host':''}" ${mine==k?`data-seat="${k}" data-mine="1" data-pf="${escA(u)}"`:`data-pf="${escA(u)}"`}><i style="background:linear-gradient(135deg,${t[2]},${t[2]}99)">${esc(u[0].toUpperCase())}${own?'<b class="crn">👑</b>':''}</i><span>${esc(u)}</span></div>`};
  const pair=(a,b)=>`<div class="pair">${seat(a)}${PULSE}${seat(b)}</div>`;
+ $('seats').classList.toggle('prem',isPrem(room));
  $('seats').innerHTML=`<div class="pr top">${pair(0,1)}</div><div class="pr">${pair(2,3)}${pair(4,5)}</div><div class="pr">${pair(6,7)}${pair(8,9)}</div>`;
  $('rcnt').textContent='👤 '+Math.max(1,+S0.members||1);
 }
