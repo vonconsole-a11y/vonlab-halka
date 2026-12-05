@@ -1152,14 +1152,14 @@ $('adm').onclick=()=>{
  };
  const drawGold=()=>{
   const ap=$('ap');ap.className='';
-  ap.innerHTML=`<div class="f"><label>Kullanıcı</label><div style="display:flex;gap:8px"><input id="gu" list="gul" autocomplete="off" placeholder="Kullanıcı adı seç veya yaz" style="flex:1"><button class="ghost" id="gme" type="button">Kendim</button></div><datalist id="gul">${[me.u,...US.map(u=>u.username).filter(x=>String(x).toLowerCase()!=me.u.toLowerCase())].map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div><div class="f"><label>Altın miktarı</label><input id="ga" type="number" inputmode="numeric" min="1" max="1000000" placeholder="Örn. 500"></div><div class="err" id="ge2"></div><div style="display:flex;gap:8px"><button class="btn" id="gv2">Ver</button><button class="ghost" id="gt2">Geri al</button></div>`;
+  ap.innerHTML=`<div class="f"><label>Kullanıcı</label><div style="display:flex;gap:8px"><input id="gu" list="gul" autocomplete="off" placeholder="Kullanıcı adı seç veya yaz" style="flex:1"><button class="ghost" id="gme" type="button">Kendim</button></div><datalist id="gul">${[me.u,...US.map(u=>u.username).filter(x=>String(x).toLowerCase()!=me.u.toLowerCase())].map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div><div class="f"><label>Altın miktarı</label><input id="ga" type="number" inputmode="numeric" min="1" max="100000000" placeholder="Örn. 500"></div><div class="err" id="ge2"></div><div style="display:flex;gap:8px"><button class="btn" id="gv2">Ver</button><button class="ghost" id="gt2">Geri al</button></div>`;
   const go=async sign=>{
    const e=$('ge2'),name=$('gu').value.trim(),n=Math.floor(+$('ga').value);
    const isMe=name.toLowerCase()==me.u.toLowerCase();
    const u=US.find(x=>String(x.username).toLowerCase()==name.toLowerCase())||(isMe?{id:'',username:me.u}:null);
    e.style.color='';e.textContent='';
    if(!u){e.textContent='Listede böyle bir kullanıcı yok.';return}
-   if(!(n>=1&&n<=1000000)){e.textContent='1 ile 1.000.000 arasında bir miktar gir.';return}
+   if(!(n>=1&&n<=100000000)){e.textContent='1 ile 100.000.000 arasında bir miktar gir.';return}
    if(!confirm((isMe?'Kendine':u.username+' kullanıcısına')+' '+n+' altın '+(sign>0?'verilsin':'geri alınsın')+' mi?'))return;
    $('gv2').disabled=$('gt2').disabled=true;
    try{
