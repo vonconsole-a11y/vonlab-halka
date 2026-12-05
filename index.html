@@ -560,7 +560,7 @@ clip-path:polygon(0 0,24% 34%,50% 8%,76% 34%,100% 0,82% 100%,18% 100%);animation
 .l3-scene{position:absolute;left:0;right:0;top:0;height:250px;overflow:hidden;pointer-events:none}
 .l3-scene svg{width:100%;height:100%;display:block}
 .l3-scene::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(42,20,16,0) 55%,#2a1410 100%)}
-.l3-hd{position:relative;z-index:3;height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-weight:700;font-size:20px;text-shadow:0 2px 4px rgba(0,0,0,.4);flex:none}
+.l3-hd{position:relative;z-index:3;min-height:62px;padding-top:env(safe-area-inset-top);display:flex;align-items:center;justify-content:space-between;padding-left:14px;padding-right:14px;font-weight:700;font-size:20px;text-shadow:0 2px 4px rgba(0,0,0,.4);flex:none}
 .l3-hd b{flex:1;text-align:center}
 .l3-pill{display:flex;align-items:center;gap:6px;height:38px;padding:0 14px;border-radius:20px;border:0;background:rgba(40,20,12,.45);font-size:15px;cursor:pointer;font-weight:500}
 .l3-body{position:relative;z-index:2;flex:1;overflow:auto;padding-bottom:20px}
@@ -599,7 +599,7 @@ clip-path:polygon(0 0,24% 34%,50% 8%,76% 34%,100% 0,82% 100%,18% 100%);animation
 .l3-rib span.w{background:linear-gradient(180deg,#fff7e2,#ecd9b5);color:#6d4a1f;text-shadow:none;border-radius:6px 0 0 0}
 .l3-foot{display:flex;justify-content:space-between;padding:26px 30px 10px}
 .l3-foot button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:18px;cursor:pointer}
-.l3-foot svg{width:74px;height:74px;filter:drop-shadow(0 4px 4px rgba(0,0,0,.4))}
+.l3-foot svg{width:74px;height:74px;}
 .l3-chip{position:absolute;z-index:6;left:50%;bottom:14px;transform:translateX(-50%);background:#f0a53a;color:#3b1d08;border:0;border-radius:24px;padding:10px 20px;font-weight:700;font-size:15px;box-shadow:0 4px 14px rgba(0,0,0,.5);cursor:pointer;white-space:nowrap}
 /* eşleştirme */
 .l3-st{position:relative;z-index:3;text-align:center;padding-top:6px;flex:none}
@@ -612,7 +612,7 @@ clip-path:polygon(0 0,24% 34%,50% 8%,76% 34%,100% 0,82% 100%,18% 100%);animation
 .l3-dial .tk1{stroke:#d3b9aa;stroke-width:2.2;stroke-linecap:round;opacity:.28;animation:l3tk 2.4s linear infinite}
 @keyframes l3tk{0%{opacity:.95}35%{opacity:.28}100%{opacity:.28}}
 .l3-vs{position:absolute;left:50%;top:50%;width:34%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 50% 38%,#6b5048,#2d1712 75%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.12),0 0 0 14px rgba(255,255,255,.04),0 0 0 15px rgba(255,255,255,.1);display:grid;place-items:center}
-.l3-vs b{font-size:62px;font-style:italic;font-weight:900;background:linear-gradient(180deg,#fff,#b8b2c8);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 2px rgba(0,0,0,.5))}
+.l3-vs b{font-size:62px;font-style:italic;font-weight:900;color:#f3eefc;text-shadow:0 3px 3px rgba(0,0,0,.5)}
 .l3-ds{position:absolute;width:24%;transform:translate(-50%,-50%);text-align:center}
 .l3-ds .c{width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;border:2px solid #c9a76a;background:#3a1c12;display:grid;place-items:center;font-size:13px;color:#e8d3a4;position:relative}
 .l3-ds .c img{width:100%;height:100%;object-fit:cover}
@@ -626,16 +626,16 @@ clip-path:polygon(0 0,24% 34%,50% 8%,76% 34%,100% 0,82% 100%,18% 100%);animation
 .l3g{background:#2a1410}
 .l3-bg{position:absolute;inset:0;background:radial-gradient(ellipse 110% 60% at 50% 58%,rgba(0,0,0,0) 50%,rgba(0,0,0,.5) 100%),repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 20px,rgba(0,0,0,.05) 20px 40px),repeating-linear-gradient(0deg,rgba(255,255,255,.06) 0 20px,rgba(0,0,0,.05) 20px 40px),linear-gradient(180deg,#3a2118 0,#4b2c1f 14%,#8d5b39 19%,#c7a070 27%,#c29a6b 100%)}
 .l3-bg::before{content:"";position:absolute;left:0;right:0;top:0;height:19%;background:radial-gradient(60px 90px at 22% 55%,#d99aa3 0,transparent 70%),radial-gradient(90px 120px at 70% 40%,#7c4a3a 0,transparent 75%)}
-.l3-top{position:relative;z-index:4;display:flex;align-items:flex-start;gap:12px;padding:10px 14px 0;flex:none}
+.l3-top{position:relative;z-index:4;display:flex;align-items:flex-start;gap:14px;padding:max(10px,env(safe-area-inset-top)) 14px 0;flex:none}
 .l3-hb{width:46px;height:40px;border:0;background:none;padding:0;cursor:pointer}
 .l3-hb i{display:block;height:6px;border-radius:3px;background:linear-gradient(180deg,#fff3c4,#e8c06a);margin:3px 0;box-shadow:0 1px 2px rgba(0,0,0,.4)}
 .l3-hb i:nth-child(2){width:70%}
 .l3-pot{display:flex;flex-direction:column;align-items:center;font-size:13px;font-weight:700;text-shadow:0 1px 3px #000;line-height:1.1}
 .l3-pot .l3-cn{width:30px;height:30px}
-.l3-ban{position:relative;z-index:4;margin:10px 14px 0;min-height:68px;border-radius:18px;background:linear-gradient(180deg,#5b3426,#43241a);border:2px solid #c9a24f;box-shadow:0 5px 14px rgba(0,0,0,.45);display:flex;align-items:center;gap:10px;padding:8px 16px 8px 10px;flex:none;transition:transform .35s,opacity .35s}
-.l3-ban .pw{display:flex;align-items:flex-end;flex:none;width:92px;height:70px;margin-top:-22px}
-.l3-ban .pw svg{width:46px;height:70px}
-.l3-ban .pw svg+svg{margin-left:-8px;height:58px;width:38px}
+.l3-ban{position:relative;z-index:4;margin:10px 14px 0;min-height:72px;border-radius:18px;background:linear-gradient(180deg,#5b3426,#43241a);border:2px solid #c9a24f;box-shadow:0 5px 14px rgba(0,0,0,.45);display:flex;align-items:center;gap:10px;padding:8px 16px 8px 10px;flex:none;transition:transform .35s,opacity .35s}
+.l3-ban .pw{display:flex;align-items:flex-end;flex:none;gap:2px;height:60px}
+.l3-ban .pw svg{width:38px;height:58px;display:block}
+.l3-ban .pw svg+svg{width:32px;height:50px}
 .l3-ban span{font-size:17px;line-height:1.35;color:#fff3dc}
 .l3-rows{position:relative;z-index:3;display:flex;justify-content:space-between;padding:0 10px;flex:none;height:76px;align-items:center;margin:6px 0 -6px}
 .l3-rows.b{margin:-8px 0 0}
@@ -658,23 +658,23 @@ clip-path:polygon(0 0,24% 34%,50% 8%,76% 34%,100% 0,82% 100%,18% 100%);animation
 .l3-stage{position:relative;z-index:2;flex:1;min-height:0;display:grid;place-items:center}
 .l3-pers{position:relative;width:var(--W);height:calc(var(--W)*.74);perspective:calc(var(--W)*4.2);perspective-origin:50% 35%}
 .l3-bd{position:absolute;left:0;top:50%;width:var(--W);height:var(--W);margin-top:calc(var(--W)*-.5);transform:rotateX(48deg);transform-style:preserve-3d;border-radius:1.2%;background:linear-gradient(135deg,#c98b57,#a6683b 55%,#bb7d4a);box-shadow:inset 0 0 0 calc(var(--W)*.006) #e0a672}
-.l3-bd::before{content:"";position:absolute;left:3%;right:3%;top:3%;bottom:3%;transform:translateZ(calc(var(--W)*-.1));background:rgba(0,0,0,.55);filter:blur(calc(var(--W)*.03))}
+.l3-bd::before{content:"";position:absolute;left:3%;right:3%;top:3%;bottom:3%;transform:translateZ(calc(var(--W)*-.1));background:radial-gradient(ellipse at center,rgba(0,0,0,.55) 55%,rgba(0,0,0,0) 78%);}
 .l3-fr{position:absolute;left:0;top:100%;width:100%;height:calc(var(--W)*.05);transform-origin:50% 0;transform:rotateX(-90deg);background:linear-gradient(180deg,#a9693a,#74421f);border-radius:0 0 2% 2%}
 .l3-grid{position:absolute;left:2.6%;top:2.6%;width:94.8%;height:94.8%;transform-style:preserve-3d}
 .l3-svg{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:1%}
 .tk{position:absolute;width:6.67%;height:6.67%;margin:-3.33% 0 0 -3.33%;transform-style:preserve-3d;transition:left .26s cubic-bezier(.4,.1,.3,1),top .26s cubic-bezier(.4,.1,.3,1)}
 .tk.fly{transition:left .6s cubic-bezier(.5,0,.3,1),top .6s cubic-bezier(.5,0,.3,1)}
-.tk .sh{position:absolute;left:8%;top:46%;width:84%;height:50%;border-radius:50%;background:rgba(0,0,0,.38);filter:blur(1.5px);transform:translateZ(1px)}
+.tk .sh{position:absolute;left:8%;top:46%;width:84%;height:50%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,0,0,.5) 40%,rgba(0,0,0,0) 72%);transform:translateZ(1px)}
 .tk .rg{position:absolute;left:-14%;top:-14%;width:128%;height:128%;border-radius:50%;border:3px solid #fff;box-shadow:0 0 12px var(--c),inset 0 0 8px var(--c);opacity:0;transform:translateZ(1.5px)}
 .tk .pc{position:absolute;left:50%;top:50%;width:122%;height:183%;transform-origin:50% 100%;transform:translate(-50%,-100%) rotateX(-48deg) translateY(8%);cursor:default}
 .tk .hp{width:100%;height:100%;transform-origin:50% 100%;transition:transform .2s}
-.tk .hp svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+.tk .hp svg{width:100%;height:100%;display:block;overflow:visible}
 .tk.sml .hp{transform:scale(.78)}
 .tk.ok{z-index:5}
 .tk.ok .pc{cursor:pointer}
 .tk.ok .rg{opacity:1;animation:l3rg .7s ease-in-out infinite alternate}
 .tk.ok .hp{animation:l3bob .6s ease-in-out infinite}
-.tk.ok .hp svg{filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 9px var(--c))}
+.tk.ok .pc::before{content:"";position:absolute;left:-10%;right:-10%;bottom:-6%;height:55%;border-radius:50%;background:radial-gradient(ellipse at center,#fff 0,var(--c) 45%,rgba(255,255,255,0) 72%);opacity:.85;z-index:-1}
 @keyframes l3rg{to{transform:translateZ(1.5px) scale(1.18)}}
 @keyframes l3bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-14%)}}
 .tk.hop .hp{animation:l3hop .26s ease-out}
@@ -709,12 +709,9 @@ clip-path:polygon(0 0,24% 34%,50% 8%,76% 34%,100% 0,82% 100%,18% 100%);animation
 .l3-db.ready{background:radial-gradient(circle at 40% 30%,#ffe9a0,#f0b43a 70%);border-color:#8f5a14;cursor:pointer;animation:l3db .9s ease-in-out infinite}
 @keyframes l3db{50%{transform:scale(1.07);box-shadow:0 0 0 4px #7b4a93,0 0 30px 6px rgba(255,205,90,.75)}}
 .l3-db .fc{width:58px;height:58px;border-radius:14px;background:linear-gradient(145deg,#fff,#dcdcdc);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:8px;box-shadow:0 3px 5px rgba(0,0,0,.4);transform:rotate(-14deg)}
-.l3-db:not(.ready) .fc{filter:grayscale(.4) brightness(.92)}
+.l3-db:not(.ready) .fc{opacity:.82}
 .l3-db .fc b{border-radius:50%}.l3-db .fc b.o{background:#222;margin:10%}
 .l3-db .fc.six b.o{background:#c2182b}
-.l3-db .hand{position:absolute;right:-12px;bottom:-14px;font-size:34px;display:none;animation:l3tap .8s ease-in-out infinite;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
-.l3-db.ready .hand{display:block}
-@keyframes l3tap{50%{transform:translate(-5px,-6px)}}
 .l3-pop{position:absolute;z-index:8;left:10px;right:10px;bottom:88px;background:#3b2218;border:2px solid #c9a24f;border-radius:16px;padding:10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.5)}
 .l3-pop button{background:rgba(255,255,255,.08);border:0;border-radius:12px;padding:6px 10px;font-size:22px;cursor:pointer}
 .l3-pop button.t{font-size:14px}
@@ -2276,16 +2273,13 @@ const LD_MODES=[
 ];
 
 /* ---------- görsel parçalar ---------- */
-function ldDefs(){
- let h='<svg width="0" height="0" style="position:absolute"><defs>';
- LD_COL.forEach((c,i)=>{h+=`<linearGradient id="pg${i}" x1="0" x2="1"><stop offset="0" stop-color="${c.c}"/><stop offset=".35" stop-color="${c.l}"/><stop offset=".6" stop-color="${c.c}"/><stop offset="1" stop-color="${c.d}"/></linearGradient><radialGradient id="pr${i}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${c.l}"/><stop offset=".5" stop-color="${c.c}"/><stop offset="1" stop-color="${c.d}"/></radialGradient>`});
- return h+'</defs></svg>';
-}
+function ldDefs(){return ''}
 function ldPawn(c){
- const d=LD_COL[c].d;
- return `<svg viewBox="0 0 60 90" preserveAspectRatio="xMidYMax meet"><path d="M4 80Q3 67 18 64H42Q57 67 56 80Q55 88 30 88Q5 88 4 80Z" fill="url(#pg${c})" stroke="${d}" stroke-width="1"/><path d="M6 78Q30 85 54 78" fill="none" stroke="${d}" stroke-width=".8" opacity=".6"/>${[11,20.5,30,39.5,49].map(x=>`<circle cx="${x}" cy="${79+(x==30?2.4:Math.abs(x-30)>15?-1.2:.4)}" r="2" fill="#fff6d6" stroke="#d9a93a" stroke-width=".7"/>`).join('')}<path d="M17 66Q22 46 24 34H36Q38 46 43 66Z" fill="url(#pg${c})" stroke="${d}" stroke-width=".8"/><ellipse cx="30" cy="34" rx="11.5" ry="4.4" fill="url(#pg${c})" stroke="${d}" stroke-width=".8"/><circle cx="30" cy="21" r="14" fill="url(#pr${c})" stroke="${d}" stroke-width=".8"/><path d="M19 17Q30 9 41 17" fill="none" stroke="#f6d36a" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="24.5" cy="15.5" rx="3.6" ry="6" fill="#fff" opacity=".38" transform="rotate(-24 24.5 15.5)"/></svg>`;
+ const k=LD_COL[c];
+ const gem=[11,20.5,30,39.5,49].map(x=>`<circle cx="${x}" cy="${79+(x==30?2.4:Math.abs(x-30)>15?-1.2:.4)}" r="2" fill="#fff6d6" stroke="#d9a93a" stroke-width=".7"/>`).join('');
+ return `<svg viewBox="0 0 60 90" preserveAspectRatio="xMidYMax meet"><path d="M4 80Q3 67 18 64H42Q57 67 56 80Q55 88 30 88Q5 88 4 80Z" fill="${k.c}" stroke="${k.d}" stroke-width="1"/><path d="M32 64H42Q57 67 56 80Q55 88 32 88Z" fill="${k.d}" opacity=".32"/><path d="M8 77Q10 69 20 67" fill="none" stroke="${k.l}" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>${gem}<path d="M17 66Q22 46 24 34H36Q38 46 43 66Z" fill="${k.c}" stroke="${k.d}" stroke-width=".8"/><path d="M31 34H36Q38 46 43 66H31Z" fill="${k.d}" opacity=".32"/><path d="M23 62Q26 48 28 37" fill="none" stroke="${k.l}" stroke-width="2.4" stroke-linecap="round" opacity=".7"/><ellipse cx="30" cy="34" rx="11.5" ry="4.4" fill="${k.c}" stroke="${k.d}" stroke-width=".8"/><circle cx="30" cy="21" r="14" fill="${k.c}" stroke="${k.d}" stroke-width=".8"/><circle cx="35" cy="26" r="10" fill="${k.d}" opacity=".24"/><circle cx="25.5" cy="16" r="6.5" fill="${k.l}" opacity=".75"/><ellipse cx="23.5" cy="13.5" rx="2.6" ry="3.6" fill="#fff" opacity=".7" transform="rotate(-24 23.5 13.5)"/><path d="M19 17Q30 9 41 17" fill="none" stroke="#f6d36a" stroke-width="1.6" stroke-linecap="round"/></svg>`;
 }
-function ldPips(n,cls){let h='';for(let i=1;i<=9;i++)h+=PIPS[n].indexOf(i)>=0?'<b class="o"></b>':'<b></b>';return h}
+function ldPips(n){let h='';for(let i=1;i<=9;i++)h+=PIPS[n].indexOf(i)>=0?'<b class="o"></b>':'<b></b>';return h}
 const ldCoin=s=>`<i class="l3-cn${s?' s':''}"></i>`;
 function ldScene(){
  return `<svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMin slice"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8e7fa3"/><stop offset=".55" stop-color="#d9a98c"/><stop offset="1" stop-color="#b8744e"/></linearGradient><linearGradient id="dn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d08a5a"/><stop offset="1" stop-color="#9b5638"/></linearGradient><linearGradient id="cu" x1="0" x2="1"><stop offset="0" stop-color="#6b3f33"/><stop offset="1" stop-color="#a77563"/></linearGradient></defs><rect width="400" height="250" fill="url(#sk)"/><path d="M0 150Q80 110 170 140T400 120V250H0Z" fill="url(#dn)"/><path d="M0 190Q120 150 230 180T400 165V250H0Z" fill="#a8603c" opacity=".85"/><path d="M60 250V70Q60 18 200 18T340 70V250H320V74Q320 34 200 34T80 74V250Z" fill="#d9c0a3" opacity=".9"/><path d="M0 0H60V250H0Z" fill="url(#cu)" opacity=".92"/><path d="M340 0H400V250H340Z" fill="url(#cu)" opacity=".92"/><g transform="translate(112 62)"><rect width="62" height="62" rx="11" fill="#f1e6cc"/><g fill="#6d5a45"><ellipse cx="17" cy="16" rx="7" ry="4.5" transform="rotate(-20 17 16)"/><ellipse cx="38" cy="14" rx="7" ry="4.5" transform="rotate(-20 38 14)"/><ellipse cx="17" cy="31" rx="7" ry="4.5" transform="rotate(-20 17 31)"/><ellipse cx="38" cy="29" rx="7" ry="4.5" transform="rotate(-20 38 29)"/><ellipse cx="17" cy="46" rx="7" ry="4.5" transform="rotate(-20 17 46)"/><ellipse cx="38" cy="44" rx="7" ry="4.5" transform="rotate(-20 38 44)"/></g></g><rect x="252" y="70" width="34" height="34" rx="6" fill="#e8d6aa" transform="rotate(18 269 87)"/></svg>`;
@@ -2325,6 +2319,12 @@ function ldBoardSVG(g){
 }
 const SHOW={1:'',6:'rotateY(180deg)',2:'rotateY(-90deg)',5:'rotateY(90deg)',3:'rotateX(-90deg)',4:'rotateX(90deg)'};
 const ldCube=()=>`<div class="l3-cube">${[1,2,3,4,5,6].map(n=>`<div class="l3-cf f${n}">${ldPips(n)}</div>`).join('')}</div>`;
+function ldUnlock(){
+ if(!document.querySelector('.l3'))return;
+ try{SND.init();const c=SND.c;if(c){if(c.state!=='running')c.resume();const s=c.createBufferSource();s.buffer=c.createBuffer(1,1,22050);s.connect(c.destination);s.start(0)}
+  if(LD&&!LD.over&&LMUS.on&&!LMUS.run)LMUS.start()}catch(e){}
+}
+['touchend','click','pointerup'].forEach(ev=>document.addEventListener(ev,ldUnlock,true));
 const ldToast=t=>{const h=document.querySelector('.l3');if(!h)return;const e=document.createElement('div');e.className='l3-toast';e.textContent=t;h.appendChild(e);setTimeout(()=>e.remove(),2200)};
 function ldOv(html){const h=document.querySelector('.l3');if(!h)return null;const o=document.createElement('div');o.className='l3-ov';o.innerHTML=`<div class="l3-box">${html}</div>`;h.appendChild(o);return o}
 
@@ -2380,6 +2380,7 @@ function ldCancel(){if(LDM){clearInterval(LDM.iv);LDM.ts.forEach(clearTimeout);L
 const ldFmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
 function ldTick(){if(!LDM)return;const s=Math.floor((Date.now()-LDM.t0)/1000);document.querySelectorAll('[data-l3t]').forEach(e=>e.textContent=ldFmt(s))}
 function ldEnter(m){
+ ldUnlock();
  const s=ldS();
  if(s.coins<m.fee){ldToast('Yeterli jetonun yok');return}
  if(LDM){ldSearchView();return}
@@ -2435,7 +2436,7 @@ function ldBegin(cfg,bots){
  <div class="l3-stage"><div class="l3-pers"><div class="l3-bd" id="lb"><div class="l3-fr"></div><div class="l3-grid" id="l3grid">${ldBoardSVG(g)}</div></div><div class="l3-d3" id="d3">${ldCube()}</div></div></div>
  <div class="l3-rows b">${slot(3)}${slot(2)}</div>
  <div class="l3-ctl"><div class="l3-bar"><div class="l3-bg2"><button class="l3-bb" id="gs" title="Ses">${SND.on?'🔊':'🔇'}</button><button class="l3-bb" id="lm" title="Müzik">${LMUS.on?'🎵':'🔕'}</button></div><div class="l3-bg2"><button class="l3-bb" id="l3em">😊</button><button class="l3-bb" id="l3ch2">💬</button></div></div>
- <button class="l3-db" id="ldie"><div class="fc" id="l3fc"></div><span class="hand">👆</span></button></div></div>`;
+ <button class="l3-db" id="ldie"><div class="fc" id="l3fc"></div></button></div></div>`;
  const grid=$('l3grid');
  g.seats.forEach((c,p)=>{g.el[p]=[];for(let i=0;i<4;i++){
   const e=document.createElement('div');e.className='tk';e.style.setProperty('--c',LD_COL[c].c);
