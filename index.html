@@ -1940,8 +1940,10 @@ const sbShort=n=>n>=1e6?(n/1e6)+'m':n>=1e4?(n/1e3)+'k':String(n);
 const sbLv=v=>{let l=0;for(let i=1;i<=20;i++){if(v>=sbNeed(i))l=i;else break}return l};
 const sbFmt=v=>Number(v||0).toLocaleString('tr-TR');
 const sbImg=(n,h)=>`<img src="data:image/webp;base64,${SB_IMG[n-1]}" alt="Yıldız ${n}" style="height:${h}px;width:auto;display:block">`;
+/* Seviye: 1000 yıldız=Lv1, 4000=Lv5 (her seviye 750), 8.000.000=Lv2000 */
+function lvOf(v){v=Number(v)||0;if(v<1000)return 0;if(v<=4000)return 1+Math.floor((v-1000)/750);return 5+Math.floor((v-4000)*1995/(8e6-4000)+1e-9)}
 function pfDraw(){
- const d=P,own=d.me,lv=1+Math.floor((d.stars*3+d.wins*10)/30),sl=sbLv(Number(d.stars)||0);
+ const d=P,own=d.me,lv=lvOf(d.stars)+Math.floor((Number(d.wins)||0)/3),sl=sbLv(Number(d.stars)||0);
  const av=own&&st&&st.avatar?`<img src="${st.avatar}">`:esc(d.u[0].toUpperCase());
  const cn=(CTRY.find(c=>c[0]==d.country)||CTRY[0])[1];
  const mb=(f,k)=>`<button class="pa" data-a="mb" data-id="${f.id}" data-u="${esc(f.u)}" title="${esc(f.u)}">${esc(f.u[0].toUpperCase())}</button>`;
@@ -1955,13 +1957,10 @@ function pfDraw(){
  const TG=['#59B7FF,#3F7BEA','#B06BFF,#7A3FE0','#6C7BFF,#3D4FD8','#FF8A5C,#E5532D','#F7C948,#E8A93A','#4CD0A6,#1E9E78'];
  const myT=own?[...new Set([SH.e.title,...(SH.o||[])].filter(Boolean))].map(itemOf).filter(x=>x&&x.slot=='title'):[];
  const ttlRow=myT.map((t,k)=>`<span class="ut" style="background:linear-gradient(135deg,${TG[k%TG.length]})">${t.id==SH.e.title?'★ ':''}${esc(t.x)}</span>`).join('');
- const rz=[];for(let k=1;k<=sl;k++)rz.push(sbImg(k,44));
- [[1,'🏅','İlk zafer'],[5,'⚔️','Savaşçı'],[20,'🎖️','Komutan']].forEach(b=>{if(d.wins>=b[0])rz.push(`<span class="rzi" title="${b[2]}">${b[1]}</span>`)});
  $('pf').innerHTML=`<div class="pw"><div class="pph" data-a="cover">${photo?`<img src="${esc(photo)}" alt="">`:`<span class="pl0">${esc(d.u[0].toUpperCase())}</span>`}<div class="tb"><button class="ib" data-a="x">←</button><span>${own?'<button class="ib" data-a="covch">📷</button> <button class="ib" data-a="edit">⚙</button>':`<button class="ib" data-a="blk">${d.blockedByMe?'🚫':'⋯'}</button>`}</span></div></div>
  <div class="pc">${own&&SH.e.frame?`<div class="pav fr-${SH.e.frame}">${own&&st&&st.avatar?`<img src="${st.avatar}">`:esc(d.u[0].toUpperCase())}</div>`:''}<div class="pn">${esc(d.u)} ${esc(d.emoji)}</div>
  <div class="tg">${gIc}<span class="lv">Lv.${lv}</span><span class="sbd" data-a="stars">${sl?sbImg(sl,26):''}<b class="sbn l${sl} t${sl>=15?4:sl>=13?3:sl>=9?2:sl>=7?1:0}" style="--lv:${sl}">★ ${sbFmt(d.stars)}</b></span><span class="ct">${flag(d.country)} ${cn}</span></div>
  <div class="pid">ID: ${d.uid?100000+Number(d.uid):'—'} <button class="ghost" style="padding:0 6px;font-size:12px" data-a="copy">⧉</button></div>
- <div class="rzr">${rz.join('')||'<span class="rw">Henüz rozet yok.</span>'}</div>
  ${ttlRow?`<div class="utr">${ttlRow}</div>`:''}
  <div class="sc"><div class="sh" data-a="mems">Anılar <small>${d.mcount} ›</small></div>${d.mems.length?`<div class="rw" style="margin-top:6px">${esc(d.mems[0].body.slice(0,70))}</div>`:'<div class="rw" style="margin-top:6px">Henüz anı yok.</div>'}</div>
  <div class="sc"><div class="sh" data-a="gifts">Hediye Duvarı <small>${d.gcount} Hediye · ${d.stars} Yıldız ›</small></div><div class="gi">${d.gifts.slice(0,8).map(g=>`<span title="${esc(gOf(g.code)[2])}">${gArt(g.code,46)}</span>`).join('')||'<span class="rw" style="width:auto;background:none;font-size:13px">Henüz hediye yok.</span>'}</div></div>
