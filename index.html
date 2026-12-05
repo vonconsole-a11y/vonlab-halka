@@ -435,6 +435,9 @@ section .ch .ghost#dr{width:auto;border-radius:18px;padding:0 12px;font-size:12p
 .seat2{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;width:clamp(62px,19vw,84px);cursor:pointer;z-index:1}
 .seat2 i{width:100%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-style:normal;color:color-mix(in srgb,var(--ink) 55%,transparent);background:color-mix(in srgb,var(--sf) 45%,transparent);border:2px solid rgba(232,169,58,.6);backdrop-filter:blur(4px)}
 .seat2 i svg{width:44%;height:44%}
+.seat2 i .sav{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.seat2 i[class*="fr-"]{overflow:visible}
+.seat2 i.fr-f6::before,.seat2 i.fr-f6::after{width:150%;height:150%}
 .seat2.on i{color:#fff;font-weight:700;font-size:clamp(22px,7vw,30px);border-color:#E8A93A;box-shadow:0 3px 12px rgba(0,0,0,.18)}
 .seat2 span{font-size:12px;font-weight:600;font-style:italic;font-family:Georgia,'Times New Roman',serif;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
 .seats.prem .seat2 i{border-color:#F7D774;box-shadow:0 0 0 3px rgba(232,169,58,.22),0 0 16px rgba(232,169,58,.35)}
@@ -1022,12 +1025,13 @@ const PULSE='<svg class="pls" viewBox="0 0 64 24" fill="none" stroke="currentCol
 let RS=null,RSI=null,LPT=null,LPF=false;
 function drawSeats(){
  if(!room||LPT)return;
- const t=tgOf(room),S0=RS||{seats:[],members:1},by={};S0.seats.forEach(x=>by[x.seat]=x.u);
+ const t=tgOf(room),S0=RS||{seats:[],members:1},by={};const SI={};S0.seats.forEach(x=>{by[x.seat]=x.u;SI[String(x.u).toLowerCase()]=x});
  const mine=me?Object.keys(by).find(k=>by[k].toLowerCase()==me.u.toLowerCase()):undefined;
  const seat=k=>{const u=by[k];
   if(!u)return `<div class="seat2" data-seat="${k}"><i>${CHAIR}${k==0?'<b class="crn" style="opacity:.55">👑</b>':''}</i></div>`;
   const own=u.toLowerCase()==String(room.owner).toLowerCase();
-  return `<div class="seat2 on ${own?'host':''}" ${mine==k?`data-seat="${k}" data-mine="1" data-pf="${escA(u)}"`:`data-pf="${escA(u)}"`}><i style="background:linear-gradient(135deg,${t[2]},${t[2]}99)">${esc(u[0].toUpperCase())}${own?'<b class="crn">👑</b>':''}</i><span>${esc(u)}</span></div>`};
+  const isMe=me&&u.toLowerCase()==me.u.toLowerCase(),si=SI[u.toLowerCase()]||{},av=isMe?(st&&st.avatar):si.avatar,fr=isMe?SH.e.frame:si.frame;
+  return `<div class="seat2 on ${own?'host':''}" ${mine==k?`data-seat="${k}" data-mine="1" data-pf="${escA(u)}"`:`data-pf="${escA(u)}"`}><i class="${fr&&/^f\d+$/.test(fr)?'fr-'+fr:''}" style="background:linear-gradient(135deg,${t[2]},${t[2]}99)">${av&&/^(data:image\/|https?:\/\/)/.test(av)?`<img class="sav" src="${escA(av)}" alt="">`:esc(u[0].toUpperCase())}${own?'<b class="crn">👑</b>':''}</i><span>${esc(u)}${vk(u)}</span></div>`};
  const pair=(a,b)=>`<div class="pair">${seat(a)}${PULSE}${seat(b)}</div>`;
  $('seats').classList.toggle('prem',isPrem(room));
  $('seats').innerHTML=`<div class="pr top">${pair(0,1)}</div><div class="pr">${pair(2,3)}${pair(4,5)}</div><div class="pr">${pair(6,7)}${pair(8,9)}</div>`;
