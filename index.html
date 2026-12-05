@@ -2503,7 +2503,7 @@ function ldStart(g){
 }
 function ld3Roll(d){
  const w=$('d3');if(!w)return;
- w.firstElementChild.style.transform=`rotateX(-24deg) rotateY(30deg) ${SHOW[d]}`;
+ w.firstElementChild.style.transform=`${SHOW[d]}`;
  const ax='rotate3d(1,.7,.3,';
  w.animate([{transform:`translateY(-160%) ${ax}0deg) scale(.55)`,opacity:0},{transform:`translateY(0) ${ax}540deg) scale(1.12)`,opacity:1,offset:.45},{transform:`translateY(-16%) ${ax}900deg) scale(1.02)`,opacity:1,offset:.72},{transform:`translateY(0) ${ax}1080deg) scale(1)`,opacity:1}],{duration:900,easing:'ease-in-out',fill:'forwards'});
 }
