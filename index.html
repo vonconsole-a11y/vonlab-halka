@@ -435,6 +435,9 @@ section .ch .ghost#dr{width:auto;border-radius:18px;padding:0 12px;font-size:12p
 .seat2{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;width:clamp(62px,19vw,84px);cursor:pointer;z-index:1}
 .seat2 i{width:100%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-style:normal;color:color-mix(in srgb,var(--ink) 55%,transparent);background:color-mix(in srgb,var(--sf) 45%,transparent);border:2px solid rgba(232,169,58,.6);backdrop-filter:blur(4px)}
 .seat2 i svg{width:44%;height:44%}
+.seat2 i .vr{position:absolute;inset:-7px;border-radius:50%;border:3px solid #FFD23F;box-shadow:0 0 14px 4px rgba(255,210,63,.85),inset 0 0 12px rgba(255,210,63,.55);opacity:0;pointer-events:none;z-index:8;transition:opacity .15s}
+.seat2.spk i .vr{opacity:1;animation:vrp .9s ease-in-out infinite}
+@keyframes vrp{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
 .seat2 i .sav{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
 .seat2 i[class*="fr-"]{overflow:visible}
 .seat2 i.fr-f6::before,.seat2 i.fr-f6::after{width:150%;height:150%}
@@ -865,6 +868,7 @@ clip-path:polygon(0 0,24% 34%,50% 8%,76% 34%,100% 0,82% 100%,18% 100%);animation
    <div class="ch">
     <button class="ghost back" id="bk">←</button>
     <div class="rt"><b id="rn">Bir oda seç</b><small id="rd"></small></div>
+    <button class="ghost hide" id="vmic" title="Mikrofon">🎤</button>
     <span class="rpill hide" id="rcnt"></span>
     <button class="ghost hide" id="lv" title="Odadan tamamen çık">Çık</button>
     <button class="ghost hide" id="dr" style="color:var(--dg)">Odayı sil</button>
@@ -882,7 +886,7 @@ clip-path:polygon(0 0,24% 34%,50% 8%,76% 34%,100% 0,82% 100%,18% 100%);animation
 <div id="modal" class="ov hide"><div class="card" id="mc"></div></div>
 <div id="gp" class="gp hide"></div>
 <div id="shp" class="shp hide"></div>
-<div id="pf" class="gp hide"></div><div id="dmv" class="gp hide"></div><input type="file" id="kf" accept="image/*" class="hide"><div id="toast"></div><input type="file" id="cf" accept="image/*" class="hide">
+<div id="vca" style="position:fixed;left:-9999px;width:0;height:0;overflow:hidden"></div><div id="pf" class="gp hide"></div><div id="dmv" class="gp hide"></div><input type="file" id="kf" accept="image/*" class="hide"><div id="toast"></div><input type="file" id="cf" accept="image/*" class="hide">
 
 
 <script>
@@ -1031,12 +1035,128 @@ function drawSeats(){
   if(!u)return `<div class="seat2" data-seat="${k}"><i>${CHAIR}${k==0?'<b class="crn" style="opacity:.55">👑</b>':''}</i></div>`;
   const own=u.toLowerCase()==String(room.owner).toLowerCase();
   const isMe=me&&u.toLowerCase()==me.u.toLowerCase(),si=SI[u.toLowerCase()]||{},av=isMe?(st&&st.avatar):si.avatar,fr=isMe?SH.e.frame:si.frame;
-  return `<div class="seat2 on ${own?'host':''}" ${mine==k?`data-seat="${k}" data-mine="1" data-pf="${escA(u)}"`:`data-pf="${escA(u)}"`}><i class="${fr&&/^f\d+$/.test(fr)?'fr-'+fr:''}" style="background:linear-gradient(135deg,${t[2]},${t[2]}99)">${av&&/^(data:image\/|https?:\/\/)/.test(av)?`<img class="sav" src="${escA(av)}" alt="">`:esc(u[0].toUpperCase())}${own?'<b class="crn">👑</b>':''}</i><span>${esc(u)}${vk(u)}</span></div>`};
+  return `<div class="seat2 on ${own?'host':''} ${VC.SPK.has(u.toLowerCase())?'spk':''}" ${mine==k?`data-seat="${k}" data-mine="1" data-pf="${escA(u)}"`:`data-pf="${escA(u)}"`}><i class="${fr&&/^f\d+$/.test(fr)?'fr-'+fr:''}" style="background:linear-gradient(135deg,${t[2]},${t[2]}99)">${av&&/^(data:image\/|https?:\/\/)/.test(av)?`<img class="sav" src="${escA(av)}" alt="">`:esc(u[0].toUpperCase())}${own?'<b class="crn">👑</b>':''}<em class="vr"></em></i><span>${esc(u)}${vk(u)}</span></div>`};
  const pair=(a,b)=>`<div class="pair">${seat(a)}${PULSE}${seat(b)}</div>`;
  $('seats').classList.toggle('prem',isPrem(room));
  $('seats').innerHTML=`<div class="pr top">${pair(0,1)}</div><div class="pr">${pair(2,3)}${pair(4,5)}</div><div class="pr">${pair(6,7)}${pair(8,9)}</div>`;
  $('rcnt').textContent='👤 '+Math.max(1,+S0.members||1);
 }
+/* ===== Sesli konuşma: WebRTC (ses) + Supabase Realtime Broadcast (sinyal) ===== */
+const VC={ws:null,rid:null,topic:'',ready:false,ref:1,hb:null,rc:null,iid:Math.random().toString(36).slice(2,10),peers:{},users:{},mic:null,muted:false,seated:false,SPK:new Set(),ctx:null,lastHello:0,spkT:{}};
+const VC_ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}];
+function vcCtx(){if(!VC.ctx){try{VC.ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}return VC.ctx}
+function vcSend(m){if(!VC.ws||!VC.ready||VC.ws.readyState!==1)return;try{VC.ws.send(JSON.stringify({topic:VC.topic,event:'broadcast',payload:{type:'broadcast',event:'sig',payload:{...m,f:me.u,i:VC.iid}},ref:String(VC.ref++)}))}catch(e){}}
+function vcHello(){VC.lastHello=Date.now();vcSend({t:'hello',s:VC.seated?1:0})}
+function vcConnect(rid){
+ vcDisconnect(true);VC.rid=rid;VC.topic='realtime:vc-'+rid;
+ let ws;try{ws=new WebSocket(URL_.replace(/^http/,'ws')+'/realtime/v1/websocket?apikey='+encodeURIComponent(KEY)+'&vsn=1.0.0')}catch(e){return}
+ VC.ws=ws;
+ ws.onopen=()=>{ws.send(JSON.stringify({topic:VC.topic,event:'phx_join',payload:{config:{broadcast:{self:false,ack:false},presence:{key:''},private:false}},ref:'join'}));
+  VC.hb=setInterval(()=>{try{ws.send(JSON.stringify({topic:'phoenix',event:'heartbeat',payload:{},ref:String(VC.ref++)}))}catch(e){}},25000)};
+ ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}
+  if(m.event=='phx_reply'&&m.ref=='join'){if(m.payload&&m.payload.status=='ok'){VC.ready=true;vcHello()}return}
+  if(m.event=='broadcast'&&m.payload&&m.payload.event=='sig')vcOnSig(m.payload.payload||{})};
+ ws.onclose=()=>{if(VC.ws!==ws)return;VC.ready=false;clearInterval(VC.hb);VC.ws=null;clearTimeout(VC.rc);if(room&&room.id==VC.rid)VC.rc=setTimeout(()=>{VC.rc=null;if(room&&room.id==VC.rid&&!VC.ws)vcConnect(VC.rid)},3000)};
+ ws.onerror=()=>{try{ws.close()}catch(e){}};
+}
+function vcDisconnect(keepMic){
+ clearTimeout(VC.rc);VC.rc=null;clearInterval(VC.hb);
+ if(VC.ws){const w=VC.ws;if(VC.ready)vcSend({t:'bye'});VC.ws=null;try{w.close()}catch(e){}}
+ VC.ready=false;Object.keys(VC.peers).forEach(vcDropPeer);VC.users={};VC.rid=null;
+ VC.SPK.clear();vcPaint();
+}
+function vcDropPeer(u){const p=VC.peers[u];if(!p)return;delete VC.peers[u];try{p.pc.close()}catch(e){}if(p.au)p.au.remove();if(p.an){try{p.an.src.disconnect()}catch(e){}}VC.SPK.delete(String(u).toLowerCase())}
+function vcInit(u,s){
+ const meFirst=me.u.toLowerCase()<u.toLowerCase();
+ let p=VC.peers[u];if(p)return p;
+ if(!(VC.seated||s))return null;
+ const pc=new RTCPeerConnection({iceServers:VC_ICE});
+ p={pc,tr:null,q:[],rd:false,init:meFirst};VC.peers[u]=p;
+ const att=st=>{if(!p.au){const a=document.createElement('audio');a.autoplay=true;a.playsInline=true;$('vca').appendChild(a);p.au=a}
+  if(p.au.srcObject!==st){p.au.srcObject=st}p.au.play().catch(()=>{});vcWatch(st,u,p)};
+ p.bind=()=>{const tr=p.tr;tr.direction='sendrecv';if(VC.mic){const t=VC.mic.getAudioTracks()[0];if(t)tr.sender.replaceTrack(t).catch(()=>{})}att(new MediaStream([tr.receiver.track]))};
+ if(meFirst){p.tr=pc.addTransceiver('audio',{direction:'sendrecv'});p.bind()}
+ pc.onicecandidate=e=>{if(e.candidate)vcSend({t:'ice',to:u,c:e.candidate})};
+ pc.ontrack=e=>{if(!p.tr){p.tr=e.transceiver;p.bind()}if(e.streams[0])att(e.streams[0])};
+ pc.onconnectionstatechange=()=>{if(['failed','closed'].includes(pc.connectionState)&&VC.peers[u]===p){vcDropPeer(u)}};
+ return p;
+}
+async function vcOffer(u,p){try{const o=await p.pc.createOffer();await p.pc.setLocalDescription(o);vcSend({t:'offer',to:u,sdp:p.pc.localDescription})}catch(e){}}
+async function vcOnSig(m){
+ if(!me||!m.f||m.f==me.u&&m.i==VC.iid)return;
+ const u=m.f;
+ if(m.t=='hello'){
+  const prev=VC.users[u];
+  if(prev&&prev.i!=m.i)vcDropPeer(u);
+  VC.users[u]={s:m.s?1:0,i:m.i,seen:Date.now()};
+  if(!prev||prev.i!=m.i)vcHello();
+  const p=vcInit(u,m.s);if(p&&p.init&&!p.sent){p.sent=1;vcOffer(u,p)}
+  return}
+ if(m.t=='bye'){vcDropPeer(u);delete VC.users[u];return}
+ if(m.to!==me.u)return;
+ if(m.t=='offer'){
+  let p=VC.peers[u];if(p&&p.pc.signalingState!='stable'&&p.init){return}
+  if(!p)p=vcInit(u,1);if(!p)return;
+  try{await p.pc.setRemoteDescription(m.sdp);p.rd=true;if(!p.tr){p.tr=p.pc.getTransceivers()[0];p.bind()}for(const c of p.q.splice(0))await p.pc.addIceCandidate(c).catch(()=>{});
+   const a=await p.pc.createAnswer();await p.pc.setLocalDescription(a);vcSend({t:'answer',to:u,sdp:p.pc.localDescription})}catch(e){}
+  return}
+ if(m.t=='answer'){const p=VC.peers[u];if(!p)return;try{await p.pc.setRemoteDescription(m.sdp);p.rd=true;for(const c of p.q.splice(0))await p.pc.addIceCandidate(c).catch(()=>{})}catch(e){}return}
+ if(m.t=='ice'){const p=VC.peers[u];if(!p)return;if(p.rd)p.pc.addIceCandidate(m.c).catch(()=>{});else p.q.push(m.c)}
+}
+/* konuşma algılama */
+function vcWatch(stream,name,holder){
+ const c=vcCtx();if(!c||holder.an)return;
+ try{const src=c.createMediaStreamSource(stream),an=c.createAnalyser();an.fftSize=512;src.connect(an);holder.an={src,an,buf:new Uint8Array(an.fftSize),name}}catch(e){}
+}
+function vcLevel(h){const a=h.an;a.an.getByteTimeDomainData(a.buf);let s=0;for(let i=0;i<a.buf.length;i++){const v=(a.buf[i]-128)/128;s+=v*v}return Math.sqrt(s/a.buf.length)}
+function vcSpeakTick(){
+ const now=Date.now(),set=new Set();
+ const chk=(h,name,on)=>{if(!h||!h.an)return;const k=name.toLowerCase();if(on&&vcLevel(h)>0.035)VC.spkT[k]=now;if(VC.spkT[k]&&now-VC.spkT[k]<350)set.add(k)};
+ Object.keys(VC.peers).forEach(u=>chk(VC.peers[u],u,true));
+ if(VC.micW)chk(VC.micW,me.u,VC.mic&&!VC.muted&&VC.seated);
+ const a=[...set].sort().join(),b=[...VC.SPK].sort().join();
+ if(a!==b){VC.SPK=set;vcPaint()}
+}
+function vcPaint(){document.querySelectorAll('.seat2[data-pf]').forEach(el=>el.classList.toggle('spk',VC.SPK.has(String(el.dataset.pf).toLowerCase())))}
+setInterval(vcSpeakTick,120);
+/* mikrofon */
+async function vcStartMic(){
+ if(VC.mic)return true;
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){tw('Bu cihaz/tarayıcı mikrofonu desteklemiyor (https gerekir).');return false}
+ try{
+  const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  if(!VC.seated){s.getTracks().forEach(t=>t.stop());return false}
+  VC.mic=s;const t=s.getAudioTracks()[0];t.enabled=!VC.muted;
+  Object.values(VC.peers).forEach(p=>p.tr&&p.tr.sender.replaceTrack(t).catch(()=>{}));
+  const c=vcCtx();if(c){VC.micW={};vcWatch(s,me.u,VC.micW)}
+  vcBtn();return true
+ }catch(e){tw('Mikrofon izni verilmedi.');return false}
+}
+function vcStopMic(){
+ if(VC.mic){VC.mic.getTracks().forEach(t=>t.stop());VC.mic=null}
+ Object.values(VC.peers).forEach(p=>p.tr&&p.tr.sender.replaceTrack(null).catch(()=>{}));
+ if(VC.micW&&VC.micW.an){try{VC.micW.an.src.disconnect()}catch(e){}}VC.micW=null;vcBtn();
+}
+function vcBtn(){const b=$('vmic');if(!b)return;b.classList.toggle('hide',!(room&&VC.seated));b.textContent=VC.mic&&!VC.muted?'🎤':'🔇';b.title=VC.mic?(VC.muted?'Mikrofon kapalı (aç)':'Mikrofon açık (kapat)'):'Mikrofonu aç'}
+$('vmic').onclick=async()=>{
+ const c=vcCtx();if(c&&c.state=='suspended')c.resume();
+ if(!VC.mic){VC.muted=false;await vcStartMic();return}
+ VC.muted=!VC.muted;VC.mic.getAudioTracks().forEach(t=>t.enabled=!VC.muted);vcBtn()};
+document.addEventListener('click',()=>{const c=vcCtx();if(c&&c.state=='suspended')c.resume();Object.values(VC.peers).forEach(p=>{if(p.au&&p.au.paused)p.au.play().catch(()=>{})})},true);
+/* oda takibi: koltuğa oturunca otomatik konuş, kalkınca kes */
+function vcTick(){
+ if(!me||!room||typeof RS=='undefined'){if(VC.rid!==null||VC.ws)vcDisconnect();if(VC.seated){VC.seated=false;vcStopMic()}vcBtn();return}
+ if(VC.rid!==room.id||(!VC.ws&&!VC.rc))vcConnect(room.id);
+ const seated=!!(RS&&RS.seats&&RS.seats.some(x=>String(x.u).toLowerCase()==me.u.toLowerCase()));
+ if(seated!==VC.seated){VC.seated=seated;
+  if(seated){VC.muted=false;vcStartMic().then(()=>vcHello())}else{vcStopMic();vcHello()}
+  Object.keys(VC.users).forEach(u=>{const p=vcInit(u,VC.users[u].s);if(p&&p.init&&!p.sent){p.sent=1;vcOffer(u,p)}});
+  vcBtn()}
+ if(VC.ready&&Date.now()-VC.lastHello>5000)vcHello();
+ Object.keys(VC.users).forEach(u=>{if(Date.now()-VC.users[u].seen>20000){vcDropPeer(u);delete VC.users[u]}});
+}
+setInterval(vcTick,1000);
+window.addEventListener('pagehide',()=>{try{vcDisconnect()}catch(e){}});
 const rsMsg=e=>/Could not find|schema cache|does not exist/i.test(e.message)?'Koltuk sistemi için Supabase kurulumu (halka_oda.sql) gerekli.':e.message;
 async function rsPoll(){
  const r=room;if(!r)return;
@@ -1095,7 +1215,7 @@ function leaveRoom(){
  const r0=room,own0=r0&&me&&String(r0.owner).toLowerCase()==me.u.toLowerCase();
  if(r0&&me&&!me.admin)rpc('rs_leave',{...cred(),p_room:String(r0.id)}).catch(()=>{});
  if(own0)delRoom(r0).then(()=>{tw(isPrem(r0)?'Premium odan kapandı':'Odan silindi');if(!room)loadRooms()}).catch(()=>{});
- ['seats','rcnt','lv','sf','dr','rmini'].forEach(i=>$(i).classList.add('hide'));
+ ['seats','rcnt','lv','sf','dr','rmini','vmic'].forEach(i=>$(i).classList.add('hide'));
  $('app').classList.remove('inroom');
  $('rn').textContent='Bir oda seç';$('rd').textContent='';
  $('msgs').innerHTML='<div class="empty">Sohbete başlamak için soldan bir oda seç.</div>';
