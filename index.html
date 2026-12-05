@@ -270,6 +270,7 @@ aside{overflow-y:auto}
 .bmh{display:flex;align-items:center;gap:14px;padding:18px 16px 8px;cursor:pointer}
 .bmh .bav{width:72px;height:72px;border-radius:20px;background:var(--as);color:var(--ac);font-weight:700;font-size:28px;overflow:hidden;display:grid;place-items:center;flex:none}
 .bmh .bav img{width:100%;height:100%;object-fit:cover}
+.vt{width:1.05em;height:1.05em;vertical-align:-.15em;margin-left:3px;flex:none}
 .bmh .bnm{flex:1;min-width:0;font-size:22px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bmh .ch2,.bmi .ch2{color:var(--mu);font-size:22px;line-height:1}
 .bms{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 12px 14px}
@@ -887,6 +888,10 @@ const KEY='sb_publishable_b8JMkCh9PAZrEQ4PgLl0gA_OMYwsKjV';
 const ADMIN={u:'Sophix'}; /* şifre artık dosyada yok; sunucu doğrular */
 const $=id=>document.getElementById(id);
 const esc=s=>{const d=document.createElement('div');d.textContent=s??'';return d.innerHTML};
+/* Mavi tik */
+var VER=new Set();
+const vk=n=>VER.has(String(n||'').toLowerCase())?'<svg class="vt" viewBox="0 0 24 24" aria-label="Onaylı"><path fill="#1D9BF0" d="M22.5 12l-2.4-2.7.3-3.6-3.5-.8-1.9-3.1L12 3 8.9 1.8 7 4.9l-3.5.8.3 3.6L1.5 12l2.3 2.7-.3 3.6 3.5.8 1.9 3.1L12 21l3.1 1.2 1.9-3.1 3.5-.8-.3-3.6z"/><path d="M7.8 12.3l2.8 2.8 5.6-5.8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>':'';
+async function loadVer(){try{const r=await rpc('verified_list',{});if(Array.isArray(r)){VER=new Set(r.map(x=>String(x).toLowerCase()));if(typeof paintTop=='function'&&me)try{paintTop()}catch(e){}}}catch(e){}}
 let me=null,room=null,mode='login',tm=null,tr=null,lastSig='';
 
 async function api(path,opt={}){
@@ -984,7 +989,7 @@ function drawRooms(){
  $('rooms').innerHTML=d.length?d.map((r,i)=>{
   const t=tgOf(r),a=RA&&RA[r.id],n=a?a.u.size:0,ago=a?Date.now()-a.last:null;
   const st=a?(ago<ACT.live?'<span class="rs live">● Şimdi aktif</span>':`<span class="rs">${Math.max(1,Math.round(ago/60000))} dk önce</span>`):(Date.now()-Date.parse(r.created_at)<ACT.fresh?'<span class="rs live">Yeni</span>':'');
-  return `<div class="room ${isPrem(r)?'prem':''} ${room&&room.id==r.id?'on':''} ${i<3&&a&&ago<ACT.live?'hot':''}" data-id="${r.id}"><div class="ra" style="background:linear-gradient(135deg,${t[2]},${t[2]}99)">${isPrem(r)?'♛':esc(r.name[0].toUpperCase())}</div><div class="rb"><b>${isPrem(r)?'♛ ':''}${esc(r.name)}</b><div class="rm"><span class="tgc" style="background:${t[2]}22;color:${t[2]}">${t[1]}</span><span>${PPL}${n||1}</span><em>@${esc(r.owner)}${dsc(r)?' · '+esc(dsc(r)):''}</em></div></div>${st}</div>`}).join(''):'<div class="empty" style="padding:40px 20px">Şu an aktif oda yok.<br>İlk odayı sen kur!</div>';
+  return `<div class="room ${isPrem(r)?'prem':''} ${room&&room.id==r.id?'on':''} ${i<3&&a&&ago<ACT.live?'hot':''}" data-id="${r.id}"><div class="ra" style="background:linear-gradient(135deg,${t[2]},${t[2]}99)">${isPrem(r)?'♛':esc(r.name[0].toUpperCase())}</div><div class="rb"><b>${isPrem(r)?'♛ ':''}${esc(r.name)}</b><div class="rm"><span class="tgc" style="background:${t[2]}22;color:${t[2]}">${t[1]}</span><span>${PPL}${n||1}</span><em>@${esc(r.owner)}${vk(r.owner)}${dsc(r)?' · '+esc(dsc(r)):''}</em></div></div>${st}</div>`}).join(''):'<div class="empty" style="padding:40px 20px">Şu an aktif oda yok.<br>İlk odayı sen kur!</div>';
  $('rooms').querySelectorAll('.room').forEach(el=>el.onclick=()=>openRoom(RD.find(x=>x.id==el.dataset.id)));
 }
 async function loadRooms(){
@@ -1127,7 +1132,7 @@ async function loadMsgs(force){
   box.innerHTML=`<div class="sys">🔔 <b>Sistem:</b> ${esc(room.name)} odasına hoş geldiniz. Lütfen saygılı olun; hakaret ve uygunsuz içeriklerin paylaşılması yasaktır.</div>`+(d.length?d.map(m=>{
    const mine=m.username.toLowerCase()==me.u.toLowerCase();
    const t=new Date(m.created_at).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
-   return `<div class="m ${mine?'me':''}"><div class="n">${mine?(ttlOf()?`<span class="ttl">${esc(ttlOf())}</span> `:''):esc(m.username)+' · '}${t}${me.admin?`<button class="x" data-d="${m.id}">sil</button>`:''}</div><div class="b ${mine&&SH.e.text?'tx-'+SH.e.text:''}">${esc(m.content)}</div></div>`}).join(''):'<div class="empty">Henüz mesaj yok. İlk mesajı sen yaz.</div>');
+   return `<div class="m ${mine?'me':''}"><div class="n">${mine?(ttlOf()?`<span class="ttl">${esc(ttlOf())}</span> `:''):esc(m.username)+vk(m.username)+' · '}${t}${me.admin?`<button class="x" data-d="${m.id}">sil</button>`:''}</div><div class="b ${mine&&SH.e.text?'tx-'+SH.e.text:''}">${esc(m.content)}</div></div>`}).join(''):'<div class="empty">Henüz mesaj yok. İlk mesajı sen yaz.</div>');
   box.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{await rpc('admin_delete_message',{p_admin:me.p,p_id:+b.dataset.d});loadMsgs(true)});
   if(near||force)box.scrollTop=box.scrollHeight;
  }catch(e){}
@@ -1164,13 +1169,29 @@ $('adm').onclick=()=>{
  let tab='u',US=[];
  const load=async()=>{US=await rpc('admin_list_users',{p_admin:me.p})||[]};
  const shell=()=>{
-  modal(`<h3>Yönetim</h3><div class="cats" style="padding:0 0 10px"><button class="cat ${tab=='u'?'on':''}" data-t="u">Kullanıcılar</button><button class="cat ${tab=='g'?'on':''}" data-t="g">Altın Ver</button></div><div id="ap" class="empty">Yükleniyor…</div>`);
+  modal(`<h3>Yönetim</h3><div class="cats" style="padding:0 0 10px"><button class="cat ${tab=='u'?'on':''}" data-t="u">Kullanıcılar</button><button class="cat ${tab=='g'?'on':''}" data-t="g">Altın Ver</button><button class="cat ${tab=='v'?'on':''}" data-t="v">Mavi Tik</button></div><div id="ap" class="empty">Yükleniyor…</div>`);
   $('mc').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;shell();draw()});
  };
  const drawUsers=()=>{
   const ap=$('ap');ap.className='';
   ap.innerHTML=US.length?US.map(u=>`<div class="row"><div>${esc(u.username)}<br><small>${new Date(u.created_at).toLocaleDateString('tr-TR')}</small></div><button class="dl" data-u="${u.id}">Sil</button></div>`).join(''):'<div class="empty">Kullanıcı yok.</div>';
   ap.querySelectorAll('.dl').forEach(b=>b.onclick=async()=>{if(!confirm('Kullanıcı silinsin mi?'))return;try{await rpc('admin_delete_user',{p_admin:me.p,p_id:b.dataset.u});await load();drawUsers()}catch(e){ap.textContent=e.message}});
+ };
+ const drawVer=()=>{
+  const ap=$('ap');ap.className='';
+  const names=[me.u,...US.map(u=>u.username).filter(x=>String(x).toLowerCase()!=me.u.toLowerCase())];
+  const cur=[...VER].sort();
+  ap.innerHTML=`<div class="f"><label>Kullanıcı</label><div style="display:flex;gap:8px"><input id="vu" list="vul" autocomplete="off" placeholder="Kullanıcı adı seç veya yaz" style="flex:1"><button class="ghost" id="vme" type="button">Kendim</button></div><datalist id="vul">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div><div class="err" id="ve"></div><div style="display:flex;gap:8px"><button class="btn" id="vg">Mavi tik ver</button><button class="ghost" id="vr">Kaldır</button></div><div style="margin-top:16px"><label style="font-size:13px;opacity:.7">Mavi tikliler (${cur.length})</label>${cur.length?cur.map(n=>`<div class="row"><div>${esc(n)}${vk(n)}</div></div>`).join(''):'<div class="empty">Henüz kimse yok.</div>'}</div>`;
+  const go=async val=>{
+   const e=$('ve'),name=$('vu').value.trim();e.style.color='';e.textContent='';
+   const u=name.toLowerCase()==me.u.toLowerCase()?{username:me.u}:US.find(x=>String(x.username).toLowerCase()==name.toLowerCase());
+   if(!u){e.textContent='Listede böyle bir kullanıcı yok.';return}
+   $('vg').disabled=$('vr').disabled=true;
+   try{await rpc('admin_set_verified',{p_admin:me.p,p_username:u.username,p_value:val});await loadVer();drawVer();const e2=$('ve');e2.style.color='#3FA86B';e2.textContent='Tamam. '+u.username+(val?' artık mavi tikli.':' mavi tikten çıkarıldı.')}
+   catch(er){e.textContent=/Could not find|schema cache|does not exist/i.test(er.message)?'Supabase kurulumu (mavi tik SQL) gerekli.':er.message;$('vg').disabled=$('vr').disabled=false}
+  };
+  $('vme').onclick=()=>{$('vu').value=me.u};
+  $('vg').onclick=()=>go(true);$('vr').onclick=()=>go(false);
  };
  const drawGold=()=>{
   const ap=$('ap');ap.className='';
@@ -1196,7 +1217,7 @@ $('adm').onclick=()=>{
   $('gv2').onclick=()=>go(1);$('gt2').onclick=()=>go(-1);
  };
  const draw=async()=>{
-  try{await load();tab=='u'?drawUsers():drawGold()}catch(e){$('ap').textContent=e.message}
+  try{await load();if(tab=='v')await loadVer();tab=='u'?drawUsers():tab=='v'?drawVer():drawGold()}catch(e){$('ap').textContent=e.message}
  };
  shell();draw();
 };
@@ -1204,11 +1225,11 @@ $('adm').onclick=()=>{
 /* ===== Aşama 1: profil, altın, görevler ===== */
 var st;
 function setAv(el,name,src){el.textContent='';if(src&&/^(data:image\/|https?:\/\/)/.test(src)){const i=new Image();i.src=src;el.appendChild(i)}else el.textContent=(name||'?')[0].toUpperCase()}
-function paintTop(){setAv($('av'),me.u,st&&st.avatar);setAv($('bav'),me.u,st&&st.avatar);$('bnm').textContent=me.u;$('gv').textContent=st?st.gold:0;const g=$('gg');if(g)g.textContent=st?st.gold:0;applyEq()}
+function paintTop(){setAv($('av'),me.u,st&&st.avatar);setAv($('bav'),me.u,st&&st.avatar);$('bnm').innerHTML=esc(me.u)+vk(me.u);$('gv').textContent=st?st.gold:0;const g=$('gg');if(g)g.textContent=st?st.gold:0;applyEq()}
 async function refreshStats(){try{st=await rpc('stats_get',cred())}catch(e){st=st||{avatar:'',bio:'',gold:0,popularity:0}}paintTop()}
 async function ping(){try{await rpc('online_ping',cred())}catch(e){}try{await rpc('halka_presence',cred())}catch(e){}}
 function ROP(){if(me&&!me.admin)rpc('ro_ping',cred()).catch(()=>{})}
-function initStats(){SH={o:[],e:{},x:{}};loadShop();st=null;paintTop();refreshStats();ping();ROP();clearInterval(window._pg);window._pg=setInterval(ping,60000);clearInterval(window._rop);window._rop=setInterval(ROP,25000)}
+function initStats(){loadVer();clearInterval(window._vt);window._vt=setInterval(loadVer,60000);SH={o:[],e:{},x:{}};loadShop();st=null;paintTop();refreshStats();ping();ROP();clearInterval(window._pg);window._pg=setInterval(ping,60000);clearInterval(window._rop);window._rop=setInterval(ROP,25000)}
 $('av').onclick=()=>openProfile();
 document.querySelectorAll('.q').forEach(b=>b.onclick=()=>{
  if(b.dataset.q=='task')openTasks();else if(b.dataset.q=='rank')openRank();else if(b.dataset.q=='online')openOnline();else modal('<h3>Yakında</h3><p class="sub" style="margin:0">Bu bölüm sonraki aşamada eklenecek.</p>')});
@@ -1220,7 +1241,7 @@ function shrink(f){return new Promise((ok,no)=>{const i=new Image(),u=URL.create
 
 function openProfile(){
  const s=st||{avatar:'',bio:'',gold:0,popularity:0};let na=null;
- modal(`<div class="av big" id="pav"></div><div style="text-align:center;font-weight:600;font-size:17px">${esc(me.u)}</div>${ttlOf()?`<div style="text-align:center;margin-top:4px"><span class="ttl">${esc(ttlOf())}</span></div>`:''}
+ modal(`<div class="av big" id="pav"></div><div style="text-align:center;font-weight:600;font-size:17px">${esc(me.u)}${vk(me.u)}</div>${ttlOf()?`<div style="text-align:center;margin-top:4px"><span class="ttl">${esc(ttlOf())}</span></div>`:''}
  <div class="stat"><span>Popülerlik: <b>${s.popularity}</b></span><span>Altın: <b>${s.gold}</b></span></div>
  <input type="file" id="pf" accept="image/*" class="hide"><button class="ghost" id="pc" style="display:block;margin:0 auto 16px">Fotoğrafı değiştir</button>
  <div class="f"><label>Profil açıklaması</label><textarea id="pb" rows="3" maxlength="200">${esc(s.bio)}</textarea></div>
@@ -1289,7 +1310,7 @@ function playEntry(pid){
  if(id=='e5'){for(let i=0;i<3;i++)pre+=`<u class="rg" style="animation-delay:${(.1+i*.3).toFixed(2)}s"></u>`;for(let i=0;i<22;i++)p+=`<i class="tw" style="left:${R(-4,100)}%;top:${R(-80,170)}%;font-size:${R(8,20)}px;--w:${R(.5,2.4).toFixed(2)}s;color:#e6fbff">◆</i>`}
  if(id=='e6')for(let i=0;i<10;i++)p+=`<u class="ln" style="top:${R(-80,170)}%;width:${R(70,190)|0}px;--w:${R(.1,1.6).toFixed(2)}s;background:${i%2?'#00f0ff':'#ff2bd6'};box-shadow:0 0 8px ${i%2?'#00f0ff':'#ff2bd6'}"></u>`;
  const d=document.createElement('div');d.className='en2 en-'+id;
- d.innerHTML=`<div class="wr">${pre}<div class="ban" data-e="${it.x}"><b>${esc(me.u)}</b><small>odaya geldi</small><span class="shn"></span></div><div class="pt">${p}</div></div>`;
+ d.innerHTML=`<div class="wr">${pre}<div class="ban" data-e="${it.x}"><b>${esc(me.u)}${vk(me.u)}</b><small>odaya geldi</small><span class="shn"></span></div><div class="pt">${p}</div></div>`;
  document.body.appendChild(d);try{SND.init();SND.win()}catch(e){}
  setTimeout(()=>d.remove(),3900);
 }
@@ -1382,7 +1403,7 @@ async function openRank(){
    let h=top.length?top.map((u,i)=>{
     const self=u.username.toLowerCase()==mine,m=medal[u.pos];
     const act=self?'':fs.has(u.username.toLowerCase())?'<span class="rw">Arkadaş ✓</span>':`<button class="btn sm" data-i="${i}">+ Ekle</button>`;
-    return `<div class="rk ${self?'me':''}"><span class="pos" ${m?`style="background:${m};color:#fff"`:''}>${u.pos}</span><span class="nm" data-pf="${esc(u.username)}" style="cursor:pointer">${esc(u.username)}</span><span class="pp">★ ${u.popularity}</span>${act}</div>`}).join(''):'<div class="empty">Henüz oyuncu yok.</div>';
+    return `<div class="rk ${self?'me':''}"><span class="pos" ${m?`style="background:${m};color:#fff"`:''}>${u.pos}</span><span class="nm" data-pf="${esc(u.username)}" style="cursor:pointer">${esc(u.username)}${vk(u.username)}</span><span class="pp">★ ${u.popularity}</span>${act}</div>`}).join(''):'<div class="empty">Henüz oyuncu yok.</div>';
    if(d.me)h+=`<p class="rw" style="margin-top:12px;text-align:center">Senin sıran: <b>#${d.me.pos}</b> · ${d.me.popularity} popülerlik</p>`;
    box.innerHTML=h;
    box.querySelectorAll('[data-i]').forEach(b=>b.onclick=async()=>{b.disabled=true;
@@ -1401,7 +1422,7 @@ function openOnline(){
    list=await rpc('halka_friends',cred())||[];
    const box=$('fl');if(!box)return;box.className='';
    const on=list.filter(f=>f.online).length;
-   box.innerHTML=list.length?`<p class="rw" style="margin-bottom:4px">${on} çevrimiçi · ${list.length} arkadaş</p>`+list.map((f,i)=>`<div class="row"><div class="fr"><i class="dot ${f.online?'on':''}"></i><div><a href="#" data-pf="${esc(f.username)}" style="color:inherit">${esc(f.username)}</a><br><small>${seenTxt(f)}</small></div></div><button class="dl" data-i="${i}">Kaldır</button></div>`).join(''):'<div class="empty" style="padding:20px 0">Arkadaş listen boş. Yukarıdan kullanıcı adıyla ekleyebilirsin.</div>';
+   box.innerHTML=list.length?`<p class="rw" style="margin-bottom:4px">${on} çevrimiçi · ${list.length} arkadaş</p>`+list.map((f,i)=>`<div class="row"><div class="fr"><i class="dot ${f.online?'on':''}"></i><div><a href="#" data-pf="${esc(f.username)}" style="color:inherit">${esc(f.username)}</a>${vk(f.username)}<br><small>${seenTxt(f)}</small></div></div><button class="dl" data-i="${i}">Kaldır</button></div>`).join(''):'<div class="empty" style="padding:20px 0">Arkadaş listen boş. Yukarıdan kullanıcı adıyla ekleyebilirsin.</div>';
    box.querySelectorAll('[data-i]').forEach(b=>b.onclick=async()=>{
     try{await rpc('halka_friend_remove',{...cred(),p_friend:list[+b.dataset.i].username});load()}catch(e){$('fe').textContent=setupMsg(e)}});
   }catch(e){const box=$('fl');if(box){box.className='empty';box.textContent=setupMsg(e)}}
@@ -1958,7 +1979,7 @@ function pfDraw(){
  const myT=own?[...new Set([SH.e.title,...(SH.o||[])].filter(Boolean))].map(itemOf).filter(x=>x&&x.slot=='title'):[];
  const ttlRow=myT.map((t,k)=>`<span class="ut" style="background:linear-gradient(135deg,${TG[k%TG.length]})">${t.id==SH.e.title?'★ ':''}${esc(t.x)}</span>`).join('');
  $('pf').innerHTML=`<div class="pw"><div class="pph" data-a="cover">${photo?`<img src="${esc(photo)}" alt="">`:`<span class="pl0">${esc(d.u[0].toUpperCase())}</span>`}<div class="tb"><button class="ib" data-a="x">←</button><span>${own?'<button class="ib" data-a="covch">📷</button> <button class="ib" data-a="edit">⚙</button>':`<button class="ib" data-a="blk">${d.blockedByMe?'🚫':'⋯'}</button>`}</span></div></div>
- <div class="pc">${own&&SH.e.frame?`<div class="pav fr-${SH.e.frame}">${own&&st&&st.avatar?`<img src="${st.avatar}">`:esc(d.u[0].toUpperCase())}</div>`:''}<div class="pn">${esc(d.u)} ${esc(d.emoji)}</div>
+ <div class="pc">${own&&SH.e.frame?`<div class="pav fr-${SH.e.frame}">${own&&st&&st.avatar?`<img src="${st.avatar}">`:esc(d.u[0].toUpperCase())}</div>`:''}<div class="pn">${esc(d.u)}${vk(d.u)} ${esc(d.emoji)}</div>
  <div class="tg">${gIc}<span class="lv">Lv.${lv}</span><span class="sbd" data-a="stars">${sl?sbImg(sl,26):''}<b class="sbn l${sl} t${sl>=15?4:sl>=13?3:sl>=9?2:sl>=7?1:0}" style="--lv:${sl}">★ ${sbFmt(d.stars)}</b></span><span class="ct">${flag(d.country)} ${cn}</span></div>
  <div class="pid">ID: ${d.uid?100000+Number(d.uid):'—'} <button class="ghost" style="padding:0 6px;font-size:12px" data-a="copy">⧉</button></div>
  ${ttlRow?`<div class="utr">${ttlRow}</div>`:''}
@@ -2005,7 +2026,7 @@ const PA={
  mems:()=>{const own=P.me;modal(`<h3>Anılar (${P.mcount})</h3>${own?'<div class="addf"><input id="mi2" maxlength="300" placeholder="Bir anı yaz…"><button class="btn sm" id="ma">Ekle</button></div><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="mp" checked style="width:auto"> Herkese açık</label>':''}${P.mems.map(m=>`<div class="row"><div>${esc(m.body)}<br><small>${new Date(m.created_at).toLocaleDateString('tr-TR')}${m.pub?'':' · gizli'}</small></div>${own?`<button class="dl" data-md="${m.id}">Sil</button>`:''}</div>`).join('')||'<div class="empty" style="padding:24px 0">📷<br>Henüz anı yok.</div>'}`);
   if(own){$('ma').onclick=async()=>{const b=$('mi2').value.trim();if(!b)return;try{await rpc('mem_add',{...cred(),p_body:b,p_pub:$('mp').checked});closeM();await openPF(me.u);PA.mems()}catch(e){pfErr(e)}};
    $('mc').querySelectorAll('[data-md]').forEach(b=>b.onclick=async()=>{try{await rpc('mem_del',{...cred(),p_id:+b.dataset.md});closeM();await openPF(me.u);PA.mems()}catch(e){pfErr(e)}})}},
- gifts:()=>{modal(`<h3>Hediye koleksiyonu · ${P.gcount} Hediye · ${P.stars} Yıldız</h3>${P.gifts.map(g=>`<div class="row"><div style="display:flex;align-items:center;gap:10px">${gArt(g.code,40)}<div>${gOf(g.code)[2]}<br><small>Gönderen: <a href="#" data-pf="${esc(g.from_u)}">${esc(g.from_u)}</a> · ${new Date(g.created_at).toLocaleDateString('tr-TR')}</small></div></div><span>★ ${g.price/10}</span></div>`).join('')||'<div class="empty" style="padding:24px 0">Henüz hediye yok.</div>'}`)},
+ gifts:()=>{modal(`<h3>Hediye koleksiyonu · ${P.gcount} Hediye · ${P.stars} Yıldız</h3>${P.gifts.map(g=>`<div class="row"><div style="display:flex;align-items:center;gap:10px">${gArt(g.code,40)}<div>${gOf(g.code)[2]}<br><small>Gönderen: <a href="#" data-pf="${esc(g.from_u)}">${esc(g.from_u)}</a>${vk(g.from_u)} · ${new Date(g.created_at).toLocaleDateString('tr-TR')}</small></div></div><span>★ ${g.price/10}</span></div>`).join('')||'<div class="empty" style="padding:24px 0">Henüz hediye yok.</div>'}`)},
  war:()=>{const b=[[1,'İlk zafer'],[5,'Savaşçı'],[20,'Komutan']].filter(x=>P.wins>=x[0]);modal(`<h3>Savaş başarıları</h3><div class="stat"><span>Zafer: <b>${P.wins}</b></span><span>Puan: <b>${P.wpoints}</b></span></div>${b.map(x=>`<div class="row"><span>🏆 ${x[1]}</span></div>`).join('')||'<div class="empty">Henüz rozet yok.</div>'}`)},
  add:b=>{const k=b.dataset.k,c=b.dataset.c,send=async u=>{try{if(k=='friend')await friendReq(u,c);else await rpc('rel_req',{...cred(),p_kind:k,p_cat:c,p_target:u});closeM();tw('İstek gönderildi'+(k=='friend'?' · -'+FRIEND_PRICE+' altın':''))}catch(e){tw(e.message)}};
   if(!P.me)return send(P.u);
@@ -2030,7 +2051,7 @@ const PA={
    try{await rpc('premium_buy',{...cred(),p_name:n,p_tag:tag,p_descr:$('pd1').value.trim(),p_price:PREM_PRICE});await refreshStats();closeM();tw('Premium odan hazır ♛');await openPF(me.u)}
    catch(er){e.textContent=setupMsg(er);$('pk').disabled=false}}},
  prem:b=>{const r=P.prem[+b.dataset.i],t=TAGS.find(x=>x[0]==r.tag)||TAGS[3],mine=me&&String(r.owner).toLowerCase()==me.u.toLowerCase();
-  modal(`<div style="height:90px;border-radius:14px;background:linear-gradient(135deg,#F7D774,#C98A1B,#7A4A0C)"></div><div style="text-align:center;margin-top:-36px"><div class="ra" style="margin:0 auto 8px;width:72px;height:72px;font-size:32px;background:linear-gradient(135deg,#F7D774,#C98A1B);border:3px solid #FFF3D6;box-shadow:0 0 16px #E8A93A99">♛</div><h3 style="margin:4px 0">${esc(r.name)}</h3><div class="rw"><span class="tgc" style="background:${t[2]}22;color:${t[2]}">${t[1]}</span> · <a href="#" data-pf="${esc(r.owner)}">@${esc(r.owner)}</a></div>${r.descr?`<p class="rw" style="margin:10px 0">${esc(r.descr)}</p>`:''}<p class="rw" style="margin:8px 0 14px">Kuruluş: ${new Date(r.created_at).toLocaleDateString('tr-TR')}</p><button class="btn" id="pgo" style="background:linear-gradient(135deg,#F7D774,#C98A1B)">${mine?'Odayı aç / gir':'Odaya gir'}</button><div class="err" id="pge"></div></div>`);
+  modal(`<div style="height:90px;border-radius:14px;background:linear-gradient(135deg,#F7D774,#C98A1B,#7A4A0C)"></div><div style="text-align:center;margin-top:-36px"><div class="ra" style="margin:0 auto 8px;width:72px;height:72px;font-size:32px;background:linear-gradient(135deg,#F7D774,#C98A1B);border:3px solid #FFF3D6;box-shadow:0 0 16px #E8A93A99">♛</div><h3 style="margin:4px 0">${esc(r.name)}</h3><div class="rw"><span class="tgc" style="background:${t[2]}22;color:${t[2]}">${t[1]}</span> · <a href="#" data-pf="${esc(r.owner)}">@${esc(r.owner)}</a>${vk(r.owner)}</div>${r.descr?`<p class="rw" style="margin:10px 0">${esc(r.descr)}</p>`:''}<p class="rw" style="margin:8px 0 14px">Kuruluş: ${new Date(r.created_at).toLocaleDateString('tr-TR')}</p><button class="btn" id="pgo" style="background:linear-gradient(135deg,#F7D774,#C98A1B)">${mine?'Odayı aç / gir':'Odaya gir'}</button><div class="err" id="pge"></div></div>`);
   $('pgo').onclick=async()=>{$('pgo').disabled=true;try{await enterPrem(r);closeM()}catch(er){$('pge').textContent=er.message;$('pgo').disabled=false}}},
  dm:()=>openChat(P.u)
 };
@@ -2093,7 +2114,7 @@ async function loadMsgList(){
  HF.forEach(f=>map.set(f.username.toLowerCase(),{u:f.username,online:!!f.online,sub:seenTxt(f)}));
  RF.forEach(f=>{const k=f.u.toLowerCase();if(!map.has(k))map.set(k,{u:f.u,online:false,sub:catName(f.cat)})});
  const list=[...map.values()].sort((a,b)=>(b.online-a.online)||a.u.localeCompare(b.u,'tr'));
- box.innerHTML=list.length?list.map(f=>`<div class="fro" data-chat="${escA(f.u)}"><div class="ra">${ltr(f.u)}</div><div class="nmx"><b>${esc(f.u)}</b><small>${esc(f.sub)}</small></div><i class="dot ${f.online?'on':''}"></i></div>`).join(''):'<div class="empty" style="padding:50px 20px">Henüz arkadaşın yok.<br>Keşfet bölümünden veya profillerden arkadaş ekleyebilirsin.</div>';
+ box.innerHTML=list.length?list.map(f=>`<div class="fro" data-chat="${escA(f.u)}"><div class="ra">${ltr(f.u)}</div><div class="nmx"><b>${esc(f.u)}${vk(f.u)}</b><small>${esc(f.sub)}</small></div><i class="dot ${f.online?'on':''}"></i></div>`).join(''):'<div class="empty" style="padding:50px 20px">Henüz arkadaşın yok.<br>Keşfet bölümünden veya profillerden arkadaş ekleyebilirsin.</div>';
 }
 $('mlist').onclick=e=>{const r=e.target.closest('[data-chat]');if(r)openChat(r.dataset.chat)};
 
@@ -2906,7 +2927,7 @@ async function openInvite(){
   RF.forEach(f=>{const k=f.u.toLowerCase();if(!map.has(k))map.set(k,{username:f.u,online:false,sub:catName(f.cat)})});
   const l=[...map.values()].sort((x,y)=>(y.online-x.online)||x.username.localeCompare(y.username,'tr'));
   const box=$('ivl');if(!box)return;box.className='';
-  box.innerHTML=l.length?l.map((f,i)=>`<div class="row"><div class="fr"><i class="dot ${f.online?'on':''}"></i><div>${esc(f.username)}<br><small>${esc(f.sub)}</small></div></div><button class="btn sm" data-i="${i}">Davet et</button></div>`).join(''):'<div class="empty" style="padding:20px 0">Henüz arkadaşın yok. Keşfet veya Sıralama bölümünden arkadaş ekleyebilirsin.</div>';
+  box.innerHTML=l.length?l.map((f,i)=>`<div class="row"><div class="fr"><i class="dot ${f.online?'on':''}"></i><div>${esc(f.username)}${vk(f.username)}<br><small>${esc(f.sub)}</small></div></div><button class="btn sm" data-i="${i}">Davet et</button></div>`).join(''):'<div class="empty" style="padding:20px 0">Henüz arkadaşın yok. Keşfet veya Sıralama bölümünden arkadaş ekleyebilirsin.</div>';
   box.querySelectorAll('[data-i]').forEach(b=>b.onclick=async()=>{
    b.disabled=true;$('ive').textContent='';
    try{
