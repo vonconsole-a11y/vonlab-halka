@@ -890,6 +890,43 @@ ico{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;backgro
 @keyframes g3d{0%,100%{transform:perspective(700px) rotateY(-26deg) rotateX(6deg) translateY(0)}50%{transform:perspective(700px) rotateY(26deg) rotateX(-4deg) translateY(-12px)}}
 @keyframes g3ds{0%,100%{transform:perspective(320px) rotateY(-18deg)}50%{transform:perspective(320px) rotateY(18deg) translateY(-2px)}}
 @media(prefers-reduced-motion:reduce){.gfx-art svg,.ga svg,.gi svg,.row svg{animation:none}}
+/* Sahne hediyeleri: Aşk Balonları + Rüya Şatosu */
+.gsc .gsc-bg{position:absolute;inset:0;animation:gfxbg .5s ease both}
+.gsc-balon .gsc-bg{background:radial-gradient(ellipse at 50% 38%,rgba(214,120,255,.5),transparent 62%),linear-gradient(180deg,#0e0834 0%,#2a1066 45%,#5a1b8f 80%,#7a2aa0 100%)}
+.gsc-balon .gsc-bg::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:34px 34px}
+.gsc-kale .gsc-bg{background:radial-gradient(ellipse at 50% 72%,rgba(130,115,255,.42),transparent 62%),linear-gradient(180deg,#04051c 0%,#110f48 48%,#3a2a86 85%,#6a4aa8 100%)}
+.gsc-st i{position:absolute;border-radius:50%;background:#fff;box-shadow:0 0 6px #fff;animation:gsctw 2.4s ease-in-out infinite}
+@keyframes gsctw{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1.25)}}
+.gsc-h{position:absolute;bottom:-40px;text-shadow:0 0 12px #ff6fb0;opacity:0;animation:gsch 5.5s ease-in infinite}
+@keyframes gsch{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:.9}100%{transform:translateY(-105vh) scale(1.2) rotate(18deg);opacity:0}}
+.gsc-art{position:absolute;left:50%;top:44%}
+.gsc-rise{animation:gscrise 1.7s cubic-bezier(.2,.9,.3,1) both}
+.gsc-in{animation:gscbob 3s ease-in-out 1.6s infinite alternate;filter:drop-shadow(0 0 26px rgba(255,140,220,.55))}
+@keyframes gscrise{0%{transform:translateY(75vh) scale(.65);opacity:0}55%{opacity:1}100%{transform:none;opacity:1}}
+@keyframes gscbob{from{transform:translateY(-10px) rotate(-1.2deg)}to{transform:translateY(10px) rotate(1.2deg)}}
+.gsc-kale .gsc-rise{animation-name:gsckrise;animation-duration:1.8s}
+.gsc-kale .gsc-in{animation:gscglow 3s ease-in-out 1.8s infinite alternate;filter:drop-shadow(0 0 22px rgba(180,150,255,.55))}
+@keyframes gsckrise{0%{transform:translateY(60px) scale(.8);opacity:0;filter:brightness(2.4)}60%{opacity:1}100%{transform:none;opacity:1;filter:none}}
+@keyframes gscglow{from{filter:drop-shadow(0 0 14px rgba(180,150,255,.4))}to{filter:drop-shadow(0 0 34px rgba(255,170,230,.8))}}
+.gsc-moon{position:absolute;left:28%;top:8%;width:clamp(90px,26vmin,170px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 38% 34%,#fff 0,#e9e4ff 38%,#b9b2ea 100%);box-shadow:0 0 50px 14px rgba(200,190,255,.55),0 0 120px 40px rgba(150,130,255,.3);animation:gscmoon 1.4s ease both}
+.gsc-moon::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 40%,rgba(120,110,170,.35) 0 9%,transparent 10%),radial-gradient(circle at 62% 58%,rgba(120,110,170,.3) 0 12%,transparent 13%),radial-gradient(circle at 55% 25%,rgba(120,110,170,.25) 0 6%,transparent 7%)}
+@keyframes gscmoon{from{opacity:0;transform:translateY(-30px) scale(.8)}to{opacity:1;transform:none}}
+.gsc-fw{position:absolute;inset:0}
+.gsc-fw i{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c),0 0 4px #fff;opacity:0;animation:gscfw 2.8s ease-out var(--d) infinite}
+@keyframes gscfw{0%{transform:translate(0,0) scale(.4);opacity:0}6%{opacity:1}55%{opacity:1}100%{transform:translate(var(--dx),calc(var(--dy) + 36px)) scale(.8);opacity:0}}
+.gsc-mist{position:absolute;left:-10%;right:-10%;bottom:-6%;height:34%;background:radial-gradient(ellipse at 20% 80%,rgba(200,180,255,.55),transparent 55%),radial-gradient(ellipse at 70% 90%,rgba(170,200,255,.5),transparent 55%),radial-gradient(ellipse at 50% 100%,rgba(255,200,240,.45),transparent 60%);filter:blur(8px);animation:gscmist 8s ease-in-out infinite alternate}
+@keyframes gscmist{from{transform:translateX(-3%)}to{transform:translateX(3%)}}
+.gsc-bal{transform-box:fill-box;transform-origin:50% 100%;animation:gbal 2.6s ease-in-out infinite alternate}
+@keyframes gbal{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.gsc-wing{transform-box:fill-box;transform-origin:100% 55%;animation:gwing .8s ease-in-out infinite alternate}
+@keyframes gwing{from{transform:rotate(7deg)}to{transform:rotate(-9deg)}}
+.gsc-bulb{animation:gbulb .7s steps(1) infinite alternate}
+@keyframes gbulb{from{opacity:1}to{opacity:.35}}
+.gsc-win{animation:gwin 2.4s ease-in-out infinite alternate}
+@keyframes gwin{from{opacity:.55}to{opacity:1}}
+.gsc-tw{transform-box:fill-box;transform-origin:center;animation:gsctw2 1.6s ease-in-out infinite}
+@keyframes gsctw2{0%,100%{opacity:.2;transform:scale(.5)}50%{opacity:1;transform:scale(1.15)}}
+@media(prefers-reduced-motion:reduce){.gsc-bal,.gsc-wing,.gsc-in,.gsc-h,.gsc-fw i,.gsc-mist{animation:none}}
 </style>
 </head>
 <body>
@@ -1937,8 +1974,8 @@ async function dmEnd(w){
 }
 
 /* ===== Profil sayfası ===== */
-const GIFTS=[['gul','','Gül Küresi',10],['kalp','','Kristal Kalp',20],['pasta','','Rüya Pastası',50],['taj','','Altın Taç',100],['elmas','','Mavi Elmas',200],['roket','','Uzay Mekiği',500],
-['kupa','','Şampiyon Kupası',1000],['yuzuk','','Elmas Yüzük',2500],['araba','','Spor Araba',5000],['ejder','','Ateş Ejderi',10000],['yat','','Lüks Yat',20000],['saray','','Kristal Saray',35000],['anka','','Anka Kuşu',50000],['jet','','Özel Jet',75000],['galaksi','','Galaksi',100000],['sonsuz','','Evrenin Hakimi',150000],['kozmik','','Kozmik Hükümdar',100000000]];
+const GIFTS=[['gul','','Gül Küresi',10],['kalp','','Kristal Kalp',20],['pasta','','Rüya Pastası',50],['taj','','Altın Taç',100],['elmas','','Mavi Elmas',200],['balon','','Aşk Balonları',300],['roket','','Uzay Mekiği',500],
+['kupa','','Şampiyon Kupası',1000],['yuzuk','','Elmas Yüzük',2500],['kale','','Rüya Şatosu',3500],['araba','','Spor Araba',5000],['ejder','','Ateş Ejderi',10000],['yat','','Lüks Yat',20000],['saray','','Kristal Saray',35000],['anka','','Anka Kuşu',50000],['jet','','Özel Jet',75000],['galaksi','','Galaksi',100000],['sonsuz','','Evrenin Hakimi',150000],['kozmik','','Kozmik Hükümdar',100000000]];
 const CTRY=[['TR','Türkiye'],['AZ','Azerbaycan'],['DE','Almanya'],['NL','Hollanda'],['FR','Fransa'],['GB','Birleşik Krallık'],['US','ABD']];
 const CATS=[['abi','Abi kardeş','<ico class=ic-users></ico>','#F7A63B,#E4791C'],['kanka','Kanka','<ico class=ic-flame></ico>','#F2B84B,#D9822B'],['dost','Dost','<ico class=ic-star></ico>','#E9C46A,#E08E2B'],['sirdas','Sırdaş','<ico class=ic-lock></ico>','#D9A441,#B8691A']];
 const flag=c=>String.fromCodePoint(...[...(c||'TR')].map(x=>127397+x.charCodeAt(0)));
@@ -2099,7 +2136,7 @@ sonsuz:(u,a,b,d)=>`<g transform="rotate(-22 100 100)"><ellipse cx="100" cy="100"
 kozmik:(u,a,b,d)=>GS(u,d,'M100 62v76M78 70v20c0 10 9 16 22 16s22-6 22-16V70',7)+GF(u,d,'M78 58l7 14H71z M122 58l7 14h-14z M100 50l8 16H92z'),
 };
 
-GIFTS.filter(g=>g[3]>=1000).forEach(g=>{
+GIFTS.filter(g=>g[3]>=1000&&GPAL[g[0]]).forEach(g=>{
  const c=g[0],e=g[1],t=GTIER(g[3]),[a,b,d]=GPAL[c],rb=t>=9;
  GART[c]=u=>{
   let s=`<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -2118,8 +2155,70 @@ GIFTS.filter(g=>g[3]>=1000).forEach(g=>{
   return s+'</svg>'}});
 const gArt=(code,px)=>{const f=GART[code];if(!f)return`<span style="font-size:${Math.round(px*.7)}px;line-height:1"><ico class=ic-gift></ico></span>`;return f('g'+(++GU)).replace('<svg ',`<svg width="${px}" height="${px}" style="display:block" `)};
 
+/* ===== Sahne hediyeleri: Aşk Balonları + Rüya Şatosu (tam ekran animasyon) ===== */
+const GSC={balon:1,kale:1};
+const GHEART='M0 18C-27-2-22-23-9-23-3-23 0-18 0-14 0-18 3-23 9-23 22-23 27-2 0 18Z',GOVAL='M0-22C13-22 19-10 19 2 19 15 9 22 0 22-9 22-19 15-19 2-19-10-13-22 0-22Z';
+const GSP2=(x,y,s,d)=>`<g transform="translate(${x} ${y}) scale(${s})"><path class="gsc-tw" style="animation-delay:-${d||0}s" d="M0-10Q1.2-1.2 10 0Q1.2 1.2 0 10Q-1.2 1.2-10 0Q-1.2-1.2 0-10Z" fill="#fff"/></g>`;
+const GBAL=(u,x,y,k,gr,h,s)=>{const p=h?GHEART:GOVAL;return`<g transform="translate(${x} ${y}) scale(${s})"><g class="gsc-bal" style="animation-delay:-${(k*.43).toFixed(2)}s"><path d="${p}" fill="url(#${u}${gr})"/><path d="${p}" fill="url(#${u}s)"/><ellipse cx="-8" cy="-10" rx="3.8" ry="6" transform="rotate(28 -8 -10)" fill="#fff" opacity=".85"/><circle cx="9" cy="-13" r="2" fill="#fff" opacity=".7"/></g></g>`};
+GART.balon=u=>{
+ const B=[[152,56,'e',0,1],[72,46,'b',0,1],[44,64,'c',0,1],[114,38,'a',1,1.5],[154,92,'d',0,1],[128,80,'c',0,1],[36,98,'b',0,.95],[93,68,'d',0,1.15],[70,96,'a',1,1]];
+ let str='',bl='';
+ B.forEach((b,i)=>{str+=`<path d="M${b[0]} ${b[1]+(b[3]?18:22)*b[4]}Q${(b[0]+100)/2} ${(b[1]+130)/2+8} 100 130" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width=".9"/>`;bl+=GBAL(u,b[0],b[1],i,b[2],b[3],b[4])});
+ const wing=`<path d="M56 148C44 128 24 124 6 131c9 3 13 8 15 14-8-1-14 0-19 4 9 3 15 8 19 15-6 0-11 2-15 6 17 5 36 1 50-12z" fill="url(#${u}w)" stroke="#cfe4ff" stroke-width="1"/><path d="M52 150C40 140 26 138 14 140M50 158C40 152 28 152 18 156M48 165C40 163 30 165 22 169" fill="none" stroke="#b9d3f5" stroke-width="1" stroke-linecap="round"/>`;
+ return`<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs>
+<linearGradient id="${u}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb4cb"/><stop offset="1" stop-color="#ff5f8f"/></linearGradient>
+<linearGradient id="${u}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc9a3"/><stop offset="1" stop-color="#ff7468"/></linearGradient>
+<linearGradient id="${u}c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6ccff"/><stop offset="1" stop-color="#8f62ff"/></linearGradient>
+<linearGradient id="${u}d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2d9"/><stop offset=".55" stop-color="#cfe9ff"/><stop offset="1" stop-color="#9ccdfb"/></linearGradient>
+<linearGradient id="${u}e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9d9d"/><stop offset="1" stop-color="#ff3d62"/></linearGradient>
+<radialGradient id="${u}s" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#fff" stop-opacity=".4"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#2a0a4a" stop-opacity=".22"/></radialGradient>
+<linearGradient id="${u}w" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#d9e9ff"/></linearGradient>
+<linearGradient id="${u}f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7ab8"/><stop offset="1" stop-color="#ff3d8f"/></linearGradient>
+<linearGradient id="${u}v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a98bff"/><stop offset="1" stop-color="#6d45e0"/></linearGradient></defs>
+${str}${bl}
+<g class="gsc-wing">${wing}</g><g transform="translate(200 0) scale(-1 1)"><g class="gsc-wing">${wing}</g></g>
+<rect x="56" y="128" width="88" height="42" rx="8" fill="#fff" stroke="url(#${u}f)" stroke-width="6"/>
+<rect class="gsc-bulb" x="56" y="128" width="88" height="42" rx="8" fill="none" stroke="#ffe98a" stroke-width="3" stroke-dasharray="0 8.4" stroke-linecap="round"/>
+<rect x="63" y="135" width="74" height="28" rx="4" fill="#fff" stroke="#f4cfe6"/>
+<rect x="70" y="139" width="7" height="20" rx="2" fill="url(#${u}v)"/>
+<path d="M119 139v10a5.5 5.5 0 0 0 11 0v-10" fill="none" stroke="url(#${u}v)" stroke-width="6.5"/>
+<g transform="translate(98.5 149) scale(.62)"><path d="${GHEART}" fill="url(#${u}f)" stroke="#ff9ac8" stroke-width="2"/><ellipse cx="-8" cy="-10" rx="3.5" ry="5" transform="rotate(30 -8 -10)" fill="#fff" opacity=".8"/></g>
+${GSP2(30,40,.5,0)}${GSP2(176,34,.6,.5)}${GSP2(100,18,.5,1)}${GSP2(18,112,.45,1.3)}${GSP2(184,118,.5,.8)}${GSP2(100,176,.5,.3)}</svg>`};
+const GTW=(u,x,w,y,h,rh,k)=>`<g><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${u}p)"/><rect x="${x}" y="${y}" width="${(w*.28).toFixed(1)}" height="${h}" fill="#fff" opacity=".22"/><rect x="${x}" y="${y+h-3}" width="${w}" height="3" fill="#7a5fc8" opacity=".25"/><path d="M${x-3} ${y}L${x+w/2} ${y-rh}L${x+w+3} ${y}Z" fill="url(#${u}b)"/><path d="M${x+w/2} ${y-rh}L${x+w+3} ${y}L${x+w/2} ${y}Z" fill="#000" opacity=".16"/><circle cx="${x+w/2}" cy="${y-rh-1}" r="1.8" fill="#ffc2dc"/><rect class="gsc-win" style="animation-delay:-${(k*.45).toFixed(2)}s" x="${x+w/2-1.8}" y="${y+7}" width="3.6" height="8" rx="1.8" fill="#ffe9a0"/></g>`;
+GART.kale=(u,moon)=>{
+ const mo=moon===false?'':`<circle cx="164" cy="34" r="17" fill="url(#${u}m)"/><circle cx="164" cy="34" r="26" fill="#cfc8ff" opacity=".25" filter="url(#${u}z)"/>`;
+ return`<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs>
+<linearGradient id="${u}p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f9dcec"/><stop offset="1" stop-color="#c3aef0"/></linearGradient>
+<linearGradient id="${u}b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8aa6ff"/><stop offset="1" stop-color="#3b4cb5"/></linearGradient>
+<radialGradient id="${u}m" cx="38%" cy="34%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#e6e0ff"/><stop offset="1" stop-color="#b3aae6"/></radialGradient>
+<filter id="${u}z" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter></defs>${mo}
+${GTW(u,89,22,52,58,40,5)}${GTW(u,58,18,78,66,28,3)}${GTW(u,124,18,74,70,30,4)}${GTW(u,36,20,100,46,24,1)}${GTW(u,144,20,100,46,24,2)}
+<path d="M76 150V106h6v-5h6v5h6v-5h6v5h6v-5h6v5h6v-5h6v5h6v-5h6v5V150Z" fill="url(#${u}p)"/><path d="M76 106h8v44h-8z" fill="#fff" opacity=".2"/>
+${GTW(u,68,14,112,38,16,6)}${GTW(u,118,14,112,38,16,7)}
+<path d="M92 150v-13a8 8 0 0 1 16 0v13z" fill="#ffe9a0"/><path d="M96 150v-12a4 4 0 0 1 8 0v12z" fill="#fff6cf"/>
+<g class="gsc-win" fill="#ffe9a0"><path d="M84 124v-5a3 3 0 0 1 6 0v5z"/><path d="M110 124v-5a3 3 0 0 1 6 0v5z"/><path d="M97 120v-5a3 3 0 0 1 6 0v5z"/></g>
+<path d="M99.5 12v-8l9 3-9 3" fill="#6f8cff"/>
+<ellipse cx="100" cy="156" rx="92" ry="13" fill="#d9ccff" opacity=".9" filter="url(#${u}z)"/><ellipse cx="52" cy="160" rx="40" ry="10" fill="#fff" opacity=".55" filter="url(#${u}z)"/><ellipse cx="150" cy="162" rx="44" ry="11" fill="#f3d9ff" opacity=".6" filter="url(#${u}z)"/>
+${GSP2(24,70,.45,0)}${GSP2(176,80,.5,.6)}${GSP2(100,6,.4,1.2)}</svg>`};
+function gScene(code,from,to){
+ const g=gOf(code),o=document.createElement('div'),isB=code=='balon',W=Math.min(window.innerWidth,520),px=isB?Math.min(W*.92,440)|0:Math.min(W*1.02,470)|0;
+ o.className='gfx gsc gsc-'+code;
+ let stars='',extra='';
+ for(let i=0;i<(isB?44:70);i++){const z=1+Math.random()*2.4;stars+=`<i style="left:${Math.random()*100|0}%;top:${Math.random()*(isB?100:68)|0}%;width:${z.toFixed(1)}px;height:${z.toFixed(1)}px;animation-delay:-${(Math.random()*3).toFixed(2)}s;animation-duration:${(1.6+Math.random()*2).toFixed(1)}s"></i>`}
+ if(isB){for(let i=0;i<16;i++)extra+=`<b class="gsc-h" style="left:${(Math.random()*96)|0}%;font-size:${12+Math.random()*22|0}px;animation-delay:${(Math.random()*5).toFixed(2)}s;animation-duration:${(4+Math.random()*3).toFixed(1)}s;color:${['#ff9fc8','#d9b3ff','#ffd1e6','#ffb0b0'][i%4]}">♥</b>`}
+ else{let fw='';const cl=[['#ff9ad5','#ffe6f5'],['#9ad0ff','#e8f4ff'],['#ffe08a','#fff6d8'],['#c7a6ff','#f1e8ff'],['#9dffd0','#e6fff3'],['#ff9a9a','#ffe8e8']];
+  for(let k=0;k<7;k++){const x=8+Math.random()*84,y=5+Math.random()*40,dl=(k*.55+Math.random()*.3).toFixed(2),c=cl[k%cl.length],R=48+Math.random()*34;
+   for(let i=0;i<22;i++){const a=i/22*6.283;fw+=`<i style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--dx:${Math.cos(a)*R|0}px;--dy:${Math.sin(a)*R|0}px;--c:${c[i%2]};--d:${dl}s"></i>`}}
+  extra=`<div class="gsc-moon"></div><div class="gsc-fw">${fw}</div>`}
+ o.innerHTML=`<div class="gsc-bg"></div><div class="gsc-st">${stars}</div>${extra}${isB?'':'<div class="gsc-mist"></div>'}<div class="gsc-art" style="width:${px}px;height:${px}px;margin:${-px/2}px 0 0 ${-px/2}px"><div class="gsc-rise"><div class="gsc-in">${isB?gArt(code,px):GART.kale('s'+(++GU),false).replace('<svg ',`<svg width="${px}" height="${px}" style="display:block" `)}</div></div></div><div class="gfx-tx" style="top:calc(44% + ${px/2+6}px)"><div><b>${esc(from)}</b> <span class="ar">➜</span> <b>${esc(to)}</b></div><em>${esc(g[2])} gönderdi</em><span class="gfx-bd">${g[3].toLocaleString('tr-TR')} ALTIN</span></div>`;
+ document.body.appendChild(o);
+ let done=false;const close=()=>{if(done)return;done=true;o.classList.add('out');setTimeout(()=>o.remove(),420)};
+ o.onclick=close;setTimeout(close,7000);
+}
+
 /* ===== Hediye animasyonu (ekran ortası) ===== */
 function gFx(code,from,to){
+ if(GSC[code])return gScene(code,from,to);
  const g=gOf(code),t=GTIER(g[3]),big=t>=3||g[3]>=200,pal=GPAL[code]||['#FFD36B','#FF7AB5','#7FE0FF'],o=document.createElement('div');
  o.className='gfx t'+t+(big?' big':'')+(t>=6?' shake':'');
  const cols=t?[pal[0],pal[1],'#fff','#FFD36B',pal[1]]:['#FFD36B','#FF7AB5','#7FE0FF','#B58CFF','#fff'],px=Math.min(230+t*12,t>=11?360:340);let p='',fw='',sw='',rain='';
