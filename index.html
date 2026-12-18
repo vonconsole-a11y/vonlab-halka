@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Halka</title>
+<meta name="theme-color" content="#11161A">
 <style>
 :root{--bg:#07030F;--sf:#130A26;--ink:#FFFFFF;--mu:#A99FC9;--ln:#2B1A55;--ac:#7B3FF2;--as:#25154A;--dg:#FF6B8A;color-scheme:dark}
 *{box-sizing:border-box;margin:0}
@@ -989,6 +990,50 @@ ico{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;backgro
 .gsc-tw{transform-box:fill-box;transform-origin:center;animation:gsctw2 1.6s ease-in-out infinite}
 @keyframes gsctw2{0%,100%{opacity:.2;transform:scale(.5)}50%{opacity:1;transform:scale(1.15)}}
 @media(prefers-reduced-motion:reduce){.gsc-bal,.gsc-wing,.gsc-in,.gsc-h,.gsc-fw i,.gsc-mist{animation:none}}
+
+/* ===== HALKA · "Gelgit" tasarım katmanı: göz yormayan deniz camı + kil tonları, halka motifi ===== */
+:root{--bg:#11161A;--sf:#182026;--ink:#ECE6D9;--mu:#93A3A6;--ln:#2A3A44;--ac:#62C2B0;--as:#20303A;--dg:#F08A80;--rc:#3F7C80;--ac2:#E6A57E;--tg:linear-gradient(135deg,#6FD0BC,#4FA3B8);--pg:linear-gradient(135deg,#EDB48C,#E39A74);color-scheme:dark}
+body{font-family:ui-rounded,"SF Pro Rounded","Nunito","Segoe UI",system-ui,sans-serif;letter-spacing:.1px;
+background:radial-gradient(70% 40% at 12% -5%,rgba(98,194,176,.16),transparent 70%),radial-gradient(60% 40% at 100% 105%,rgba(230,165,126,.12),transparent 70%),repeating-radial-gradient(circle at 88% 8%,transparent 0 46px,rgba(236,230,217,.028) 46px 47px) fixed,var(--bg)}
+.ring{width:24px;height:24px;border:0;background:conic-gradient(#62C2B0,#E6A57E,#4FA3B8,#62C2B0);-webkit-mask:radial-gradient(farthest-side,transparent 58%,#000 61%);mask:radial-gradient(farthest-side,transparent 58%,#000 61%);animation:spn 9s linear infinite}
+@keyframes spn{to{transform:rotate(360deg)}}
+.logo{background:linear-gradient(90deg,#ECE6D9,#9FDCCF);-webkit-background-clip:text;background-clip:text}
+.logo .ring{-webkit-text-fill-color:initial}
+.card{border-radius:26px;background:linear-gradient(180deg,rgba(255,255,255,.035),transparent 40%),var(--sf);box-shadow:0 24px 60px -24px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.05)}
+.tabs{border-radius:14px;background:rgba(0,0,0,.25)}
+.tabs button.on{background:var(--tg);color:#0C1A1A;font-weight:600}
+input,textarea{border-radius:14px;background:rgba(0,0,0,.22);transition:border-color .2s,box-shadow .2s}
+input:focus,textarea:focus{border-color:var(--ac);box-shadow:0 0 0 4px rgba(98,194,176,.16)}
+.btn,#rmini{background:var(--tg);color:#0C1A1A;border-radius:14px;font-weight:600;box-shadow:0 8px 22px -8px rgba(98,194,176,.55);transition:transform .15s,filter .2s}
+.btn:hover,#rmini:hover{filter:brightness(1.07)}.btn:active{transform:scale(.97)}
+header,aside,.ch,.send{background:rgba(24,32,38,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+header{border-bottom-color:rgba(98,194,176,.18)}
+.ghost{border-radius:12px;transition:all .2s}.ghost:hover{background:var(--as);border-color:var(--ac)}
+.ghost.ac{border-color:var(--ac);color:#9FDCCF}
+.av{background:var(--as);color:var(--ac);box-shadow:0 0 0 2px var(--bg),0 0 0 4px rgba(98,194,176,.55)}
+.gold{background:rgba(0,0,0,.25);border-color:rgba(230,165,126,.35);color:#F2D2B8}
+.q{border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.03),transparent),var(--bg);transition:transform .2s,border-color .2s}
+.q:hover{border-color:var(--ac);transform:translateY(-2px)}
+.pg i{background:linear-gradient(90deg,#62C2B0,#E6A57E)}
+.room{border-radius:18px;margin-bottom:2px;transition:background .2s,transform .2s}
+.room:hover{background:rgba(98,194,176,.08);transform:translateX(3px)}
+.room.on{background:linear-gradient(90deg,rgba(98,194,176,.18),transparent);box-shadow:inset 3px 0 0 var(--ac)}
+.m{animation:min .28s ease both}@keyframes min{from{opacity:0;transform:translateY(8px) scale(.98)}}
+.m .b{border-radius:20px;border-top-left-radius:6px;background:rgba(32,48,58,.9);border-color:rgba(98,194,176,.14)}
+.m.me .b,section #msgs .m.me .b{background:var(--pg);color:#2A160C;border-color:transparent;border-radius:20px;border-top-right-radius:6px;box-shadow:0 8px 20px -10px rgba(230,165,126,.6)}
+.card,.kp,.sp-card,.q,.mb{border-color:var(--ln)}
+.ov{background:rgba(6,10,12,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.rk.me,.op.on{background:var(--as);border-color:var(--ac)}
+.gg button.on{border-color:var(--ac);background:rgba(98,194,176,.16)}
+#toast{background:var(--as);border-color:var(--ac);color:var(--ink);box-shadow:0 12px 30px -10px rgba(0,0,0,.6)}
+.cv,.pph{background:linear-gradient(135deg,#3B8C8A,#14242A)}
+.fro .ra,.sp-pav{background:var(--tg);color:#0C1A1A}
+.sp-b.eq,.sp-d button.on{background:var(--tg);color:#0C1A1A}
+.vip-b{background:var(--pg);color:#2A160C;box-shadow:0 6px 18px -6px rgba(230,165,126,.6)}
+.shp{background:radial-gradient(120% 60% at 50% -10%,#245A5C 0%,#14262B 45%,#0D1215 100%)}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#2E434D;border-radius:8px}::-webkit-scrollbar-track{background:transparent}
+::selection{background:rgba(98,194,176,.35)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
