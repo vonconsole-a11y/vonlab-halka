@@ -1034,9 +1034,65 @@ header{border-bottom-color:rgba(98,194,176,.18)}
 ::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#2E434D;border-radius:8px}::-webkit-scrollbar-track{background:transparent}
 ::selection{background:rgba(98,194,176,.35)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== Halka altını (R) ve haftalık ödül ===== */
+.gold svg{width:24px;height:24px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+ico.ic-coin{-webkit-mask:none;mask:none;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cdefs%3E%3ClinearGradient id=%22hkR%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23FFF2AE%22/%3E%3Cstop offset=%22.45%22 stop-color=%22%23F2B632%22/%3E%3Cstop offset=%221%22 stop-color=%22%239A5A0C%22/%3E%3C/linearGradient%3E%0A%3ClinearGradient id=%22hkI%22 x1=%221%22 y1=%221%22 x2=%220%22 y2=%220%22%3E%3Cstop offset=%220%22 stop-color=%22%23FFEBA6%22/%3E%3Cstop offset=%22.55%22 stop-color=%22%23C9811A%22/%3E%3Cstop offset=%221%22 stop-color=%22%238A4C0A%22/%3E%3C/linearGradient%3E%0A%3CradialGradient id=%22hkF%22 cx=%22.35%22 cy=%22.28%22 r=%22.85%22%3E%3Cstop offset=%220%22 stop-color=%22%23FFE98A%22/%3E%3Cstop offset=%22.5%22 stop-color=%22%23F3AE22%22/%3E%3Cstop offset=%221%22 stop-color=%22%23C97A10%22/%3E%3C/radialGradient%3E%0A%3ClinearGradient id=%22hkL%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23FFF8D6%22/%3E%3Cstop offset=%22.5%22 stop-color=%22%23FFD45A%22/%3E%3Cstop offset=%221%22 stop-color=%22%23C97D12%22/%3E%3C/linearGradient%3E%0A%3ClinearGradient id=%22hkS%22 x1=%220%22 y1=%221%22 x2=%221%22 y2=%220%22%3E%3Cstop offset=%220%22 stop-color=%22%23fff%22 stop-opacity=%220%22/%3E%3Cstop offset=%221%22 stop-color=%22%23fff%22/%3E%3C/linearGradient%3E%0A%3C/defs%3E%3Cellipse cx=%2250%22 cy=%2295%22 rx=%2230%22 ry=%223.6%22 fill=%22rgba%280%2C0%2C0%2C.32%29%22/%3E%0A%3Ccircle cx=%2250%22 cy=%2248%22 r=%2246%22 fill=%22url%28%23hkR%29%22/%3E%0A%3Ccircle cx=%2250%22 cy=%2248%22 r=%2246%22 fill=%22none%22 stroke=%22%237A4308%22 stroke-opacity=%22.55%22 stroke-width=%221.2%22/%3E%0A%3Ccircle cx=%2250%22 cy=%2248%22 r=%2240%22 fill=%22url%28%23hkI%29%22/%3E%0A%3Ccircle cx=%2250%22 cy=%2248%22 r=%2237%22 fill=%22url%28%23hkF%29%22/%3E%0A%3Ccircle cx=%2250%22 cy=%2248%22 r=%2231%22 fill=%22none%22 stroke=%22%238A4C0A%22 stroke-opacity=%22.38%22 stroke-width=%221.1%22 stroke-dasharray=%221.2 3.2%22 stroke-linecap=%22round%22/%3E%0A%3Cpath d=%22M36 72V28H52C62 28 68 34 68 42C68 49 64 54 57 56L69 72H59L48 57H45.5V72ZM45.5 36V49H51.5C56 49 58.5 46 58.5 42.5C58.5 39 56 36 51.5 36Z%22 fill-rule=%22evenodd%22 transform=%22translate%28-1.2 -1.2%29%22 fill=%22%23FFF4BE%22 opacity=%22.9%22/%3E%0A%3Cpath d=%22M36 72V28H52C62 28 68 34 68 42C68 49 64 54 57 56L69 72H59L48 57H45.5V72ZM45.5 36V49H51.5C56 49 58.5 46 58.5 42.5C58.5 39 56 36 51.5 36Z%22 fill-rule=%22evenodd%22 transform=%22translate%281.6 1.8%29%22 fill=%22%236B3705%22 opacity=%22.55%22/%3E%0A%3Cpath d=%22M36 72V28H52C62 28 68 34 68 42C68 49 64 54 57 56L69 72H59L48 57H45.5V72ZM45.5 36V49H51.5C56 49 58.5 46 58.5 42.5C58.5 39 56 36 51.5 36Z%22 fill-rule=%22evenodd%22 fill=%22url%28%23hkL%29%22/%3E%0A%3Cpath d=%22M17 38A34 34 0 0 1 58 14%22 fill=%22none%22 stroke=%22url%28%23hkS%29%22 stroke-width=%225%22 stroke-linecap=%22round%22 opacity=%22.8%22/%3E%0A%3Cpath d=%22M78 20l1.6 4.4 4.4 1.6-4.4 1.6L78 32l-1.6-4.4L72 26l4.4-1.6z%22 fill=%22%23fff%22 opacity=%22.95%22/%3E%3C/svg%3E") center/contain no-repeat}
+.wk-ov{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(5,9,11,.5);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);animation:fd .25s ease}
+.wk{position:relative;width:min(94vw,440px);max-height:94vh;overflow:auto;border-radius:28px;padding:50px 16px 18px;background:linear-gradient(180deg,rgba(255,255,255,.05),transparent 35%),var(--sf);border:1px solid rgba(98,194,176,.28);box-shadow:0 30px 80px -20px rgba(0,0,0,.8),0 0 0 6px rgba(98,194,176,.06);animation:wkin .45s cubic-bezier(.2,1.2,.3,1)}
+@keyframes wkin{from{opacity:0;transform:translateY(24px) scale(.9)}}
+.wk-rb{position:absolute;left:50%;top:-4px;transform:translateX(-50%);min-width:62%;text-align:center;padding:11px 28px;font-weight:800;font-size:22px;color:#4A2208;background:linear-gradient(180deg,#FFD9A8,#EDA874);border-radius:12px;box-shadow:0 10px 20px -8px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.55);clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+.wk-rb:before,.wk-rb:after{content:"";position:absolute;top:10px;width:30px;height:100%;background:#C9824F;z-index:-1}
+.wk-g{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:6px}
+.wk-d{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--ln);background:rgba(0,0,0,.2);text-align:center;transition:transform .2s}
+.wk-d.d7{grid-column:span 2}
+.wk-d b{display:block;padding:5px 0;font-size:13px;color:#2B1608;background:linear-gradient(180deg,#F3C093,#E6A57E)}
+.wk-d .bd{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:10px 2px 9px;min-height:94px;font-size:13px;font-weight:700;color:#F2D2B8}
+.wk-d.d7 .bd{flex-direction:row;gap:10px}
+.wk-d svg{width:54px;height:54px;position:relative;filter:drop-shadow(0 4px 5px rgba(0,0,0,.4))}
+.wk-d.d7 svg{width:70px;height:70px}
+.wk-d.done{opacity:.5;filter:saturate(.5)}
+.wk-d.done:after{content:"";position:absolute;right:6px;bottom:6px;width:26px;height:26px;border-radius:50%;background:#3FA86B url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/70% no-repeat;box-shadow:0 0 0 2px var(--sf)}
+.wk-d.now{border-color:#EDA874;transform:scale(1.04);box-shadow:0 0 0 2px rgba(237,168,116,.45),0 12px 26px -10px rgba(237,168,116,.6)}
+.wk-d.now b{background:linear-gradient(180deg,#62C2B0,#4FA3B8);color:#06201C}
+.wk-d.now .bd:before{content:"";position:absolute;width:150%;aspect-ratio:1;left:50%;top:50%;margin:-75% 0 0 -75%;background:repeating-conic-gradient(rgba(237,168,116,.28) 0 9deg,transparent 9deg 22deg);-webkit-mask:radial-gradient(circle,#000 20%,transparent 68%);mask:radial-gradient(circle,#000 20%,transparent 68%);animation:spn 14s linear infinite}
+.wk-btn{margin-top:16px;height:54px;font-size:20px;font-weight:800;border-radius:999px;letter-spacing:.5px;background:linear-gradient(180deg,#F3C093,#E39A74);color:#3A1B08;box-shadow:0 10px 24px -8px rgba(230,165,126,.7),inset 0 1px 0 rgba(255,255,255,.5)}
+.wk-got{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(17,22,26,.9);font-size:34px;font-weight:800;color:#FFE08A;animation:fd .3s}
+.wk-got svg{width:96px;height:96px;animation:wkp .6s cubic-bezier(.2,1.6,.3,1)}.wk-got small{font-size:14px;color:var(--mu);font-weight:500}
+@keyframes wkp{from{transform:scale(.2) rotate(-90deg);opacity:0}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="hkR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF2AE"/><stop offset=".45" stop-color="#F2B632"/><stop offset="1" stop-color="#9A5A0C"/></linearGradient>
+<linearGradient id="hkI" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFEBA6"/><stop offset=".55" stop-color="#C9811A"/><stop offset="1" stop-color="#8A4C0A"/></linearGradient>
+<radialGradient id="hkF" cx=".35" cy=".28" r=".85"><stop offset="0" stop-color="#FFE98A"/><stop offset=".5" stop-color="#F3AE22"/><stop offset="1" stop-color="#C97A10"/></radialGradient>
+<linearGradient id="hkL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF8D6"/><stop offset=".5" stop-color="#FFD45A"/><stop offset="1" stop-color="#C97D12"/></linearGradient>
+<linearGradient id="hkS" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<linearGradient id="gbL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6B85A"/><stop offset="1" stop-color="#D4812A"/></linearGradient>
+<linearGradient id="gbR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E29A3C"/><stop offset="1" stop-color="#A85F1B"/></linearGradient>
+<linearGradient id="gbT" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE3A0"/><stop offset="1" stop-color="#F7BE5E"/></linearGradient>
+<linearGradient id="gbB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF8A7E"/><stop offset="1" stop-color="#D9473F"/></linearGradient>
+<symbol id="hk-coin" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="30" ry="3.6" fill="rgba(0,0,0,.32)"/>
+<circle cx="50" cy="48" r="46" fill="url(#hkR)"/>
+<circle cx="50" cy="48" r="46" fill="none" stroke="#7A4308" stroke-opacity=".55" stroke-width="1.2"/>
+<circle cx="50" cy="48" r="40" fill="url(#hkI)"/>
+<circle cx="50" cy="48" r="37" fill="url(#hkF)"/>
+<circle cx="50" cy="48" r="31" fill="none" stroke="#8A4C0A" stroke-opacity=".38" stroke-width="1.1" stroke-dasharray="1.2 3.2" stroke-linecap="round"/>
+<path d="M36 72V28H52C62 28 68 34 68 42C68 49 64 54 57 56L69 72H59L48 57H45.5V72ZM45.5 36V49H51.5C56 49 58.5 46 58.5 42.5C58.5 39 56 36 51.5 36Z" fill-rule="evenodd" transform="translate(-1.2 -1.2)" fill="#FFF4BE" opacity=".9"/>
+<path d="M36 72V28H52C62 28 68 34 68 42C68 49 64 54 57 56L69 72H59L48 57H45.5V72ZM45.5 36V49H51.5C56 49 58.5 46 58.5 42.5C58.5 39 56 36 51.5 36Z" fill-rule="evenodd" transform="translate(1.6 1.8)" fill="#6B3705" opacity=".55"/>
+<path d="M36 72V28H52C62 28 68 34 68 42C68 49 64 54 57 56L69 72H59L48 57H45.5V72ZM45.5 36V49H51.5C56 49 58.5 46 58.5 42.5C58.5 39 56 36 51.5 36Z" fill-rule="evenodd" fill="url(#hkL)"/>
+<path d="M17 38A34 34 0 0 1 58 14" fill="none" stroke="url(#hkS)" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+<path d="M78 20l1.6 4.4 4.4 1.6-4.4 1.6L78 32l-1.6-4.4L72 26l4.4-1.6z" fill="#fff" opacity=".95"/></symbol>
+<symbol id="hk-gift" viewBox="0 0 100 100">
+<ellipse cx="50" cy="94" rx="36" ry="4" fill="rgba(0,0,0,.3)"/>
+<polygon points="15,42 50,58 50,92 15,76" fill="url(#gbL)"/><polygon points="50,58 85,42 85,76 50,92" fill="url(#gbR)"/><polygon points="15,42 50,26 85,42 50,58" fill="url(#gbT)"/>
+<polygon points="27.25,47.6 37.75,52.4 37.75,86.4 27.25,81.6" fill="url(#gbB)"/><polygon points="62.25,52.4 72.75,47.6 72.75,81.6 62.25,86.4" fill="#C23D36"/>
+<polygon points="27.25,36.4 62.25,52.4 72.75,47.6 37.75,31.6" fill="url(#gbB)"/><polygon points="72.75,36.4 37.75,52.4 27.25,47.6 62.25,31.6" fill="#EE625A" opacity=".92"/>
+<ellipse cx="38" cy="29" rx="12" ry="7" transform="rotate(-28 38 29)" fill="url(#gbB)" stroke="#B83A33" stroke-width="1.2"/><ellipse cx="62" cy="29" rx="12" ry="7" transform="rotate(28 62 29)" fill="url(#gbB)" stroke="#B83A33" stroke-width="1.2"/>
+<circle cx="50" cy="34" r="5.5" fill="#FF7C70" stroke="#B83A33" stroke-width="1.2"/><path d="M20 44l28 13" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/>
+<path d="M80 12l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z" fill="#fff"/></symbol>
+</defs></svg>
 
 <div id="auth">
  <div class="card">
@@ -1052,7 +1108,7 @@ header{border-bottom-color:rgba(98,194,176,.18)}
 
 <div id="app" class="hide">
  <header>
-  <div class="hl"><button class="av" id="av" title="Profil"></button><span class="gold"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#E8A93A"/><circle cx="10" cy="10" r="5.5" fill="none" stroke="#FFF3D6" stroke-width="1.5"/></svg><b id="gv">0</b></span></div>
+  <div class="hl"><button class="av" id="av" title="Profil"></button><span class="gold"><svg viewBox="0 0 100 100"><use href="#hk-coin"/></svg><b id="gv">0</b></span></div>
   <div class="logo"><span class="ring"></span>Halka</div>
   <div class="hr">
    <span class="chip" id="who"></span>
@@ -1849,7 +1905,7 @@ function openOnline(){
 }
 
 /* ===== Aşama 3: Oyunlar / Domino ===== */
-const COIN='<svg viewBox="0 0 20 20" width="16" height="16" style="vertical-align:-3px"><circle cx="10" cy="10" r="9" fill="#E8A93A"/><circle cx="10" cy="10" r="5.5" fill="none" stroke="#FFF3D6" stroke-width="1.5"/></svg>';
+const COIN='<svg viewBox="0 0 100 100" width="20" height="20" style="vertical-align:-5px"><use href="#hk-coin"/></svg>';
 const DOMINO_SVG='<svg viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(-16 40 42)"><rect x="16" y="6" width="40" height="68" rx="7" fill="#FAF8F2" stroke="#3a2a1a" stroke-width="3"/><line x1="16" y1="40" x2="56" y2="40" stroke="#3a2a1a" stroke-width="3"/><circle cx="28" cy="18" r="3.6" fill="#222"/><circle cx="44" cy="28" r="3.6" fill="#222"/><circle cx="28" cy="50" r="3.6" fill="#222"/><circle cx="44" cy="50" r="3.6" fill="#222"/><circle cx="28" cy="62" r="3.6" fill="#222"/><circle cx="44" cy="62" r="3.6" fill="#222"/></g><g transform="rotate(14 86 42)"><rect x="66" y="6" width="40" height="68" rx="7" fill="#FAF8F2" stroke="#3a2a1a" stroke-width="3"/><line x1="66" y1="40" x2="106" y2="40" stroke="#3a2a1a" stroke-width="3"/><circle cx="76" cy="16" r="3.6" fill="#222"/><circle cx="96" cy="16" r="3.6" fill="#222"/><circle cx="86" cy="26" r="3.6" fill="#222"/><circle cx="76" cy="34" r="3.6" fill="#222"/><circle cx="96" cy="34" r="3.6" fill="#222"/><circle cx="76" cy="50" r="3.6" fill="#222"/><circle cx="86" cy="58" r="3.6" fill="#222"/><circle cx="96" cy="66" r="3.6" fill="#222"/></g></svg>';
 const PIPS=[[],[5],[1,9],[1,5,9],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
 function dmHalf(n){let h='<div class="h">';for(let i=1;i<=9;i++)h+=PIPS[n].indexOf(i)>=0?'<b class="o"></b>':'<b></b>';return h+'</div>'}
@@ -3674,6 +3730,37 @@ function walk(r){const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);const
 let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;walk(document.body)})};
 new MutationObserver(go).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
 document.addEventListener('DOMContentLoaded',go);go()})();
+</script>
+<script>
+/* Haftalık ödül: günde 1 kez, giriş sonrası ekranın ortasında */
+(function(){
+const AMT=[15,20,25,30,35,40],tr=()=>new Date(Date.now()+3*36e5).toISOString().slice(0,10);
+let busy=false;
+const tile=(i,day,claimedAll)=>{const d=i+1,cls=(d<day?'done':d==day?'now':'')+(d==7?' d7':'');
+ const art=d==7?'<svg viewBox="0 0 100 100"><use href="#hk-gift"/></svg><span>Gizemli Kutu</span>':'<svg viewBox="0 0 100 100"><use href="#hk-coin"/></svg><span>Altın x'+AMT[i]+'</span>';
+ return '<div class="wk-d '+cls+'"><b>'+d+'. Gün</b><div class="bd">'+art+'</div></div>'};
+async function wkInit(){
+ if(busy||typeof me==='undefined'||!me||me.admin)return;const key='hk_wk_'+String(me.u).toLowerCase();
+ try{if(localStorage.getItem(key)==tr())return}catch(e){}
+ busy=true;let d;
+ try{d=await rpc('weekly_state',cred())}catch(e){console.warn('weekly_state:',e.message);busy=false;return}
+ if(!d||d.claimed){try{localStorage.setItem(key,tr())}catch(e){}busy=false;return}
+ const day=Math.min(7,Math.max(1,+d.day||1));
+ const ov=document.createElement('div');ov.className='wk-ov';
+ ov.innerHTML='<div class="wk"><div class="wk-rb">Haftalık Ödül</div><div class="wk-g">'+AMT.concat([0]).map((_,i)=>tile(i,day)).join('')+'</div><button class="btn wk-btn" id="wkb">Al</button></div>';
+ document.body.appendChild(ov);
+ $('wkb').onclick=async function(){this.disabled=true;
+  try{const r=await rpc('weekly_claim',cred());try{localStorage.setItem(key,tr())}catch(e){}
+   const g=+(r&&r.gold)||0,box=day==7;
+   const w=ov.querySelector('.wk');w.insertAdjacentHTML('beforeend','<div class="wk-got"><svg viewBox="0 0 100 100"><use href="#'+(box?'hk-gift':'hk-coin')+'"/></svg>+'+g+' altın<small>'+(box?'Gizemli kutudan çıktı!':day+'. gün ödülü alındı')+'</small></div>');
+   try{SND.win&&SND.win()}catch(e){}
+   refreshStats();setTimeout(()=>{ov.style.transition='opacity .3s';ov.style.opacity=0;setTimeout(()=>{ov.remove();busy=false},300)},1700);
+  }catch(e){this.disabled=false;alert(e.message)}};
+}
+window.wkInit=wkInit;
+const _s=window.start;if(typeof _s=='function'){window.start=function(){const r=_s.apply(this,arguments);setTimeout(wkInit,1400);return r}}
+if(typeof me!=='undefined'&&me&&!$('app').classList.contains('hide'))setTimeout(wkInit,1400);
+})();
 </script>
 </body>
 </html>
